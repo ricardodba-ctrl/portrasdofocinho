@@ -29,7 +29,7 @@ gtag('consent','default',{ad_storage:'denied',ad_user_data:'denied',ad_personali
 try{if(localStorage.getItem('ptf-consent')==='all'){gtag('consent','update',{ad_storage:'granted',ad_user_data:'granted',ad_personalization:'granted',analytics_storage:'granted'});}}catch(e){}
 </script>
 {% if cfg.analytics.gtm_id %}<script>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],j=d.createElement(s);j.async=true;j.src='https://www.googletagmanager.com/gtm.js?id='+i;f.parentNode.insertBefore(j,f);})(window,document,'script','dataLayer','{{ cfg.analytics.gtm_id }}');</script>
-{% elif cfg.analytics.ga4_id %}<script async src="https://www.googletagmanager.com/gtag/js?id={{ cfg.analytics.ga4_id }}"></script><script>gtag('js',new Date());gtag('config','{{ cfg.analytics.ga4_id }}');</script>{% endif %}
+{% elif cfg.analytics.ga4_id %}<script async src="https://www.googletagmanager.com/gtag/js?id={{ cfg.analytics.ga4_id }}"></script><script>gtag('js',new Date());(function(){var c={};try{var q=new URLSearchParams(location.search).get('ptf_internal');if(q==='1')localStorage.setItem('ptf-internal','1');if(q==='0')localStorage.removeItem('ptf-internal');if(localStorage.getItem('ptf-internal')==='1')c.traffic_type='internal';}catch(e){}gtag('config','{{ cfg.analytics.ga4_id }}',c);})();</script>{% endif %}
 {% if cfg.adsense.client_id %}<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client={{ cfg.adsense.client_id }}" crossorigin="anonymous"></script>{% endif %}
 {% block schema %}{% endblock %}
 </head>
