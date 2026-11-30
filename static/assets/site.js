@@ -70,10 +70,35 @@
     } catch (err) { msg.textContent = "Não conseguimos enviar agora. Verifique sua conexão e tente de novo."; }
   }));
 
-  /* cliques em afiliados e compartilhamento -> GA4 */
+  /* origem da visita (UTM) guardada na sessão para ligar clique -> conteúdo de origem.
+     Só parâmetros de campanha; nenhum dado pessoal. Padrão em docs/TRACKING.md */
+  const ss = { get(k) { try { return sessionStorage.getItem(k); } catch (e) { return null; } },
+               set(k, v) { try { sessionStorage.setItem(k, v); } catch (e) {} } };
+  (() => {
+    const u = new URLSearchParams(location.search), o = {};
+    ["utm_source", "utm_medium", "utm_campaign", "utm_content"].forEach(k => { const v = u.get(k); if (v) o[k] = v.slice(0, 80); });
+    if (Object.keys(o).length) ss.set("ptf-utm", JSON.stringify(o));
+  })();
+  const origin = () => { try { return JSON.parse(ss.get("ptf-utm")) || {}; } catch (e) { return {}; } };
+  const placement = el => el.dataset.placement || (el.closest("[data-placement]") || {}).dataset?.placement
+    || (el.closest("article") ? "article_body" : el.closest("header") ? "header" : el.closest("footer") ? "footer" : "page");
+
+  /* cliques em afiliados, links externos, CTAs e compartilhamento -> GA4 */
   document.addEventListener("click", e => {
     const a = e.target.closest("[data-aff]");
-    if (a) { const [item, store_] = a.dataset.aff.split("|"); track("affiliate_click", { item_id: item, store: store_, page: location.pathname }); }
+    if (a) {
+      const [item, store_] = a.dataset.aff.split("|");
+      let host = ""; try { host = new URL(a.href).hostname; } catch (err) {}
+      track("affiliate_click", Object.assign({ item_id: item, store: store_, link_domain: host,
+        placement: placement(a), page: location.pathname }, origin()));
+    } else {
+      const l = e.target.closest("a[href^='http']");
+      if (l && l.hostname && l.hostname !== location.hostname)
+        track("outbound_click", Object.assign({ link_domain: l.hostname, link_url: l.href.split("?")[0].slice(0, 100),
+          placement: placement(l), page: location.pathname }, origin()));
+    }
+    const c = e.target.closest("[data-cta]");
+    if (c) track("cta_click", Object.assign({ cta_id: c.dataset.cta, placement: placement(c), page: location.pathname }, origin()));
     const s = e.target.closest("[data-share]"); if (s) track("share", { method: s.dataset.share });
   });
   $$(".copy").forEach(b => b.addEventListener("click", async () => {
