@@ -42,7 +42,10 @@ newsletter:
   consent_text: "Quero receber o guia e a newsletter do Por Trás do Focinho. Posso cancelar quando quiser, com um clique."
 
 store:
-  url: "https://patasemfoco.lojavirtualnuvem.com.br"
+  # Vazio = o site mostra "lista de espera" no lugar do botão da loja.
+  # Loja Nuvemshop (ainda com produtos de exemplo em 02/12/2026): https://patasemfoco.lojavirtualnuvem.com.br
+  # Volte a preencher quando a Coleção 01 estiver cadastrada com fotos e preços reais.
+  url: ""
   donation_per_item: 7        # R$ destinados por camiseta solidária (configurável)
   campaign_name: "Primeira Missão: 100 camisetas, um propósito"
   campaign_goal: 100
