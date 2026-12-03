@@ -221,6 +221,7 @@ p{margin:0 0 1em}
 .meter-txt{margin:10px 0 4px;font-size:16px}
 .patas .small{color:rgba(255,255,255,.85)}
 .store{display:grid;grid-template-columns:minmax(0,180px) minmax(0,1fr);gap:20px;align-items:center;background:var(--bg);color:var(--ink);border-radius:var(--r);padding:20px}
+.store-art{display:block;transition:transform .15s}.store-art:hover{transform:scale(1.04)}
 .store h3{margin-bottom:6px}.store p{font-size:16px}.soon{font-weight:700;color:var(--pink)}
 .prose .store{border:2px solid var(--line)}
 @media(max-width:860px){.patas-in{grid-template-columns:1fr}}

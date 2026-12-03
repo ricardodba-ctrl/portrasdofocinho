@@ -6,7 +6,9 @@ noindex: true
 ---
 
 <div class="box" markdown="1">
-**Como usar este guia:** leia com calma, marque os itens que você já faz e escolha dois ou três para começar nesta semana. Para salvar em PDF, use a opção **Imprimir → Salvar como PDF** do seu navegador.
+**Como usar este guia:** leia com calma, marque os itens que você já faz e escolha dois ou três para começar nesta semana.
+
+[Baixar o guia em PDF](/guia-25-coisas.pdf){.btn .btn-amber download="guia-25-coisas.pdf"}
 </div>
 
 ## Sobre como ele percebe o mundo
