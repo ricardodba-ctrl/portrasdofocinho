@@ -20,6 +20,22 @@ async function mpFetch(env, path, opts = {}) {
   return body;
 }
 
+// Dados que o cliente já informou na loja: o Mercado Pago preenche o formulário (boleto, Pix) com eles
+// em vez de pedir tudo de novo.
+export function dadosDoComprador(pedido) {
+  const so = v => String(v || "").replace(/\D/g, "");
+  const partes = String(pedido.nome || "").trim().split(/\s+/);
+  let end = {};
+  try { end = typeof pedido.endereco === "string" ? JSON.parse(pedido.endereco || "{}") : (pedido.endereco || {}); } catch { end = {}; }
+  const payer = { name: partes[0] || "", surname: partes.slice(1).join(" "), email: pedido.email };
+  const cpf = so(pedido.cpf);
+  if (cpf.length === 11) payer.identification = { type: "CPF", number: cpf };
+  const tel = so(pedido.telefone);
+  if (tel.length >= 10) payer.phone = { area_code: tel.slice(0, 2), number: tel.slice(2) };
+  if (so(end.cep).length === 8) payer.address = { zip_code: so(end.cep), street_name: String(end.rua || ""), street_number: String(end.numero || "") };
+  return payer;
+}
+
 // Cria a preferência de pagamento. O valor cobrado vem do banco, nunca do navegador.
 export async function criarPreferencia(env, pedido, itens) {
   const site = env.SITE_URL.replace(/\/$/, "");
@@ -33,7 +49,7 @@ export async function criarPreferencia(env, pedido, itens) {
   const body = {
     items,
     external_reference: pedido.codigo,
-    payer: { name: pedido.nome, email: pedido.email },
+    payer: dadosDoComprador(pedido),
     back_urls: { success: volta, pending: volta, failure: volta },
     auto_return: "approved",
     notification_url: `${api}/api/webhooks/mercadopago`,
