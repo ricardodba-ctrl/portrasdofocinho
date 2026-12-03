@@ -1,4 +1,6 @@
-# Coleção PET LOVER — POR TRÁS DO FOCINHO (produtos próprios)
+# Coleções próprias do POR TRÁS DO FOCINHO
+#   colecao: pet-lover (padrão)  -> linha do dia a dia, página /colecao/
+#   colecao: patas               -> PATAS QUE TRANSFORMAM, linha premium solidária e numerada, página /colecao/patas-que-transformam/
 # Status: 11 modelos APROVADOS pelo dono em 03/12/2026 (quadro docs/colecao-aprovacao.html).
 # aprovado: false  -> o modelo só aparece na prévia (build.py --preview), nunca no site no ar.
 # Venda real só depois de ativar o modelo e abrir a pré-venda no painel /gestao.
@@ -17,6 +19,10 @@ colors:
   areia:     {nome: Areia,     hex: "#D8C6A5", malha: clara}
   oliva:     {nome: Oliva,     hex: "#565A3B", malha: escura}
   chumbo:    {nome: Chumbo,    hex: "#46484C", malha: escura}
+  # cores da coleção premium Patas que Transformam
+  floresta:  {nome: Verde floresta, hex: "#1F3A2E", malha: escura}
+  vinho:     {nome: Vinho,     hex: "#5A1F2B", malha: escura}
+  cru:       {nome: Cru,       hex: "#EFE6D2", malha: clara}
 
 items:
   # ---------------------------------------------------------------- camisetas
@@ -131,3 +137,56 @@ items:
     lados: [frente, lateral]
     cores: [chumbo, areia]
     tamanhos: [Único]
+
+  # ================================================================ PATAS QUE TRANSFORMAM (premium, solidária)
+  # PROPOSTA de 03/12/2026: aguardando aprovação do dono (prancha docs/colecao-patas-aprovacao.html).
+  # Diferenças da Pet Lover: malha pesada 240 g/m², bordado em 2 cores, edição numerada de 100 peças por modelo,
+  # caixa de presente com cartão numerado e doação fixa por peça para ações de apoio animal (ver data/pricing.yaml).
+  - id: cam-patas-horizonte
+    colecao: patas
+    aprovado: false
+    tipo: camiseta
+    nome: "Camiseta Horizonte"
+    conceito: "Um cão e um gato, de costas, olhando o sol nascer juntos. A primeira manhã de uma vida nova, contada nas costas."
+    descricao: "Camiseta premium de malha pesada (algodão penteado 240 g/m², toque amaciado, modelagem boxy) com o selo Patas que Transformam bordado em 2 cores no peito e a ilustração Horizonte em silk de 2 cores nas costas. Edição numerada de 100 peças."
+    tecnica: "Frente: selo bordado 2 cores, 7 cm. Costas: silk 2 cores, 28 cm de largura. Etiqueta interna numerada."
+    lados: [frente, costas]
+    cores: [cru, floresta]
+    destaque: true
+    edicao: 100
+  - id: cam-patas-recomeco
+    colecao: patas
+    aprovado: false
+    tipo: camiseta
+    nome: "Camiseta Recomeço"
+    conceito: "Quatro pegadas que atravessam o peito e chegam em casa. Todo recomeço tem quatro patas."
+    descricao: "Camiseta premium de malha pesada (algodão penteado 240 g/m², toque amaciado, modelagem boxy) com a trilha de pegadas até a casa bordada em 2 cores no peito e a frase Todo recomeço tem quatro patas. em silk nas costas. Edição numerada de 100 peças."
+    tecnica: "Frente: bordado 2 cores, 11 cm de largura. Costas: silk 1 cor, 22 cm de largura. Etiqueta interna numerada."
+    lados: [frente, costas]
+    cores: [vinho, cru]
+    destaque: true
+    edicao: 100
+  - id: mol-patas-transformam
+    colecao: patas
+    aprovado: false
+    tipo: moletom
+    nome: "Moletom Patas que Transformam"
+    conceito: "O selo grande da campanha nas costas e a frase que dá sentido a tudo: você veste uma ideia e ajuda a transformar uma vida."
+    descricao: "Moletom canguru premium com capuz forrado, flanelado por dentro (420 g/m²), com o selo Patas que Transformam bordado em 2 cores no peito e o selo grande com a frase da campanha em silk de 2 cores nas costas. Edição numerada de 100 peças."
+    tecnica: "Frente: selo bordado 2 cores, 9 cm. Costas: silk 2 cores, 30 cm de largura. Etiqueta interna numerada."
+    lados: [frente, costas]
+    cores: [floresta, vinho]
+    destaque: true
+    edicao: 100
+  - id: bone-patas-selo
+    colecao: patas
+    aprovado: false
+    tipo: bone
+    nome: "Boné Selo Patas"
+    conceito: "O selo Patas que Transformam bordado em 2 cores num boné de veludo cotelê. O acessório premium da campanha."
+    descricao: "Boné de 6 gomos em veludo cotelê, aba curva, fecho de metal, com o selo Patas que Transformam bordado em 2 cores na frente e o focinho na lateral. Edição numerada de 100 peças."
+    tecnica: "Frente: selo bordado 2 cores, 6 cm. Lateral: bordado 1 cor, 2,5 cm."
+    lados: [frente, lateral]
+    cores: [floresta, cru]
+    tamanhos: [Único]
+    edicao: 100

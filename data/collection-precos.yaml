@@ -2,33 +2,60 @@
 cam-focinho:
   preco: 125.9
   custo: 56.5
+  doacao: 0.0
 cam-orelhas:
   preco: 112.9
   custo: 50.5
+  doacao: 0.0
 cam-chegar-em-casa:
   preco: 143.9
   custo: 64.5
+  doacao: 0.0
 cam-quem-tem-entende:
   preco: 123.9
   custo: 55.5
+  doacao: 0.0
 cam-linguagem-do-afeto:
   preco: 136.9
   custo: 61.5
+  doacao: 0.0
 mol-pet-lover:
   preco: 236.9
   custo: 106.5
+  doacao: 0.0
 mol-orelhas:
   preco: 256.9
   custo: 115.5
+  doacao: 0.0
 mol-lar:
   preco: 256.9
   custo: 115.5
+  doacao: 0.0
 bone-focinho:
   preco: 95.9
   custo: 43.0
+  doacao: 0.0
 bone-pet-lover:
   preco: 117.9
   custo: 53.0
+  doacao: 0.0
 bone-orelhas:
   preco: 95.9
   custo: 43.0
+  doacao: 0.0
+cam-patas-horizonte:
+  preco: 253.9
+  custo: 124.0
+  doacao: 20.0
+cam-patas-recomeco:
+  preco: 248.9
+  custo: 122.0
+  doacao: 20.0
+mol-patas-transformam:
+  preco: 458.9
+  custo: 224.0
+  doacao: 35.0
+bone-patas-selo:
+  preco: 181.9
+  custo: 89.0
+  doacao: 15.0

@@ -1,4 +1,4 @@
-# Precificação da coleção PET LOVER
+# Precificação das coleções Pet Lover e Patas que Transformam
 
 Gerado por `tools/precificacao.py` a partir de `data/pricing.yaml`. **Custos de peça, aplicação e embalagem são estimativas ainda não cotadas**: troque pelos valores dos fornecedores e rode o script de novo.
 
@@ -11,6 +11,7 @@ Gerado por `tools/precificacao.py` a partir de `data/pricing.yaml`. **Custos de 
 - Reserva para trocas e defeitos: 3,0%.
 - Margem sobre o custo: 100,0% (decisão do dono em 03/12/2026). Depois de pagar taxas, imposto e trocas, cada peça deixa de sobra pelo menos o próprio custo (paga anúncio, fotos, amostras, estrutura e lucro).
 - Frete: o cliente paga o frete do checkout; a loja ainda absorve a parte indicada por peça (frete subsidiado).
+- Patas que Transformam (premium): peça e embalagem premium; a doação por peça entra no preço sem margem (a loja não lucra sobre a doação).
 
 ## Resumo
 
@@ -27,6 +28,10 @@ Gerado por `tools/precificacao.py` a partir de `data/pricing.yaml`. **Custos de 
 | Boné Focinho | R$ 43,00 | R$ 95,54 | **R$ 95,90** | R$ 43,32 | 100,8% | 45,2% |
 | Boné Pet Lover | R$ 53,00 | R$ 117,76 | **R$ 117,90** | R$ 53,13 | 100,2% | 45,1% |
 | Boné Orelhas | R$ 43,00 | R$ 95,54 | **R$ 95,90** | R$ 43,32 | 100,8% | 45,2% |
+| Camiseta Horizonte | R$ 124,00 | R$ 253,29 | **R$ 253,90** | R$ 104,55 | 100,5% | 41,2% |
+| Camiseta Recomeço | R$ 122,00 | R$ 248,85 | **R$ 248,90** | R$ 102,05 | 100,0% | 41,0% |
+| Moletom Patas que Transformam | R$ 224,00 | R$ 458,81 | **R$ 458,90** | R$ 189,08 | 100,0% | 41,2% |
+| Boné Selo Patas | R$ 89,00 | R$ 181,08 | **R$ 181,90** | R$ 74,74 | 101,0% | 41,1% |
 
 Comparação com o mercado (pesquisa da Coleção 01, 25/11/2026): básicas premium de algodão pima custam cerca de R$ 119,90 e camisetas texturizadas premium R$ 139,90. A pesquisa sugeria R$ 129 a 139 para camisetas bordadas. Com margem de 100% sobre o custo, os preços ficam acima dessa faixa; vale medir a aceitação na fila de espera e na pré-venda.
 
@@ -191,4 +196,72 @@ Comparação com o mercado (pesquisa da Coleção 01, 25/11/2026): básicas prem
 | Preço sugerido | R$ 95,90 |
 | Taxas em reais | R$ 9,58 |
 | Sobra por peça | R$ 43,32 (100,8% do custo, 45,2% do preço) |
+
+### Camiseta Horizonte
+
+| Item | Valor |
+|---|---:|
+| Peça lisa premium (camiseta) | R$ 45,00 |
+| Aplicação: bordado 2cores pequeno | R$ 14,00 |
+| Aplicação: silk 2cores grande | R$ 22,00 |
+| Aplicação: etiqueta numerada | R$ 3,00 |
+| Caixa de presente e cartão numerado | R$ 12,00 |
+| Frete subsidiado pela loja | R$ 8,00 |
+| Doação Patas que Transformam (sem margem) | R$ 20,00 |
+| **Custo fixo da peça** | **R$ 124,00** |
+| Taxas sobre a venda (pagamento 3,0% + imposto + trocas) | 10,0% |
+| Preço sugerido | R$ 253,90 |
+| Taxas em reais | R$ 25,35 |
+| Sobra por peça | R$ 104,55 (100,5% do custo, 41,2% do preço) |
+
+### Camiseta Recomeço
+
+| Item | Valor |
+|---|---:|
+| Peça lisa premium (camiseta) | R$ 45,00 |
+| Aplicação: bordado 2cores medio | R$ 20,00 |
+| Aplicação: silk grande | R$ 14,00 |
+| Aplicação: etiqueta numerada | R$ 3,00 |
+| Caixa de presente e cartão numerado | R$ 12,00 |
+| Frete subsidiado pela loja | R$ 8,00 |
+| Doação Patas que Transformam (sem margem) | R$ 20,00 |
+| **Custo fixo da peça** | **R$ 122,00** |
+| Taxas sobre a venda (pagamento 3,0% + imposto + trocas) | 10,0% |
+| Preço sugerido | R$ 248,90 |
+| Taxas em reais | R$ 24,85 |
+| Sobra por peça | R$ 102,05 (100,0% do custo, 41,0% do preço) |
+
+### Moletom Patas que Transformam
+
+| Item | Valor |
+|---|---:|
+| Peça lisa premium (moletom) | R$ 120,00 |
+| Aplicação: bordado 2cores medio | R$ 20,00 |
+| Aplicação: silk 2cores grande | R$ 22,00 |
+| Aplicação: etiqueta numerada | R$ 3,00 |
+| Caixa de presente e cartão numerado | R$ 14,00 |
+| Frete subsidiado pela loja | R$ 10,00 |
+| Doação Patas que Transformam (sem margem) | R$ 35,00 |
+| **Custo fixo da peça** | **R$ 224,00** |
+| Taxas sobre a venda (pagamento 3,0% + imposto + trocas) | 10,0% |
+| Preço sugerido | R$ 458,90 |
+| Taxas em reais | R$ 45,82 |
+| Sobra por peça | R$ 189,08 (100,0% do custo, 41,2% do preço) |
+
+### Boné Selo Patas
+
+| Item | Valor |
+|---|---:|
+| Peça lisa premium (bone) | R$ 35,00 |
+| Aplicação: bordado 2cores pequeno | R$ 14,00 |
+| Aplicação: bordado lateral | R$ 5,00 |
+| Aplicação: etiqueta numerada | R$ 3,00 |
+| Caixa de presente e cartão numerado | R$ 9,00 |
+| Frete subsidiado pela loja | R$ 8,00 |
+| Doação Patas que Transformam (sem margem) | R$ 15,00 |
+| **Custo fixo da peça** | **R$ 89,00** |
+| Taxas sobre a venda (pagamento 3,0% + imposto + trocas) | 10,0% |
+| Preço sugerido | R$ 181,90 |
+| Taxas em reais | R$ 18,16 |
+| Sobra por peça | R$ 74,74 (101,0% do custo, 41,1% do preço) |
 
