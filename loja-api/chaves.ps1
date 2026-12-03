@@ -1,7 +1,9 @@
 ﻿# Cadastra as chaves secretas da API da loja (Cloudflare Worker "ptf-loja").
-#   powershell -ExecutionPolicy Bypass -File .\chaves.ps1
+#   powershell -ExecutionPolicy Bypass -File .\chaves.ps1             (credenciais de TESTE)
+#   powershell -ExecutionPolicy Bypass -File .\chaves.ps1 -Producao   (troca pelo token de PRODUCAO)
 # Pede só o que é seu: senha do painel, chaves do Mercado Pago e do Brevo. Nada aparece na tela
 # e nada é gravado em arquivo do projeto. Enter em branco = manter como está.
+param([switch]$Producao)
 $ErrorActionPreference = "Continue"
 $env:NODE_OPTIONS = "--use-system-ca"
 Set-Location $PSScriptRoot
@@ -16,6 +18,18 @@ $log = Join-Path $env:TEMP "ptf-chaves-log.txt"
 function Log($m) { Add-Content -Path $log -Value ("{0:HH:mm:ss} {1}" -f (Get-Date), $m) -Encoding UTF8 }
 Set-Content -Path $log -Value "inicio" -Encoding UTF8
 
+if ($Producao) {
+  Write-Host ""
+  Write-Host "MERCADO PAGO - PRODUCAO (pagamentos REAIS). Abrindo o painel no navegador." -ForegroundColor Yellow
+  Write-Host "   Suas integracoes -> aplicacao da loja -> Credenciais de producao -> copie o Access Token (APP_USR-...)."
+  Start-Process "https://www.mercadopago.com.br/developers/panel/app"
+  $tk = LerOculto "Cole o Access Token de PRODUCAO"
+  Log ("token de producao recebido: " + [bool]$tk)
+  if ($tk -and $tk -notmatch "^APP_USR-") { Write-Host "   Isso nao parece um token de producao (APP_USR-...). Nada foi salvo." -ForegroundColor Red; Log "token de producao recusado (formato)"; exit 1 }
+  if ($tk) { $seg.MP_ACCESS_TOKEN = $tk }
+  $wh = LerOculto "Assinatura secreta do webhook de PRODUCAO (Enter = manter a atual)"
+  if ($wh) { $seg.MP_WEBHOOK_SECRET = $wh }
+} else {
 Write-Host ""
 Write-Host "1) SENHA DO PAINEL $api/gestao" -ForegroundColor Cyan
 $senha = LerOculto "Escolha a senha (minimo 12 caracteres)"
@@ -43,6 +57,7 @@ Write-Host ""
 Write-Host "4) E-MAIL BREVO (opcional - Enter para pular)" -ForegroundColor Cyan
 $bv = LerOculto "Chave de API v3 do Brevo"
 if ($bv) { $seg.BREVO_API_KEY = $bv }
+}
 
 Log ("chaves informadas: " + (($seg.Keys | Sort-Object) -join ", "))
 if ($seg.Count -eq 0) { Write-Host "Nada para cadastrar." -ForegroundColor Yellow; Log "nada informado"; exit }
