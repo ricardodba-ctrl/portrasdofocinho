@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% block bodyclass %}loja{% endblock %}
+{% block schema %}
+<script type="application/ld+json">{{ json({"@context":"https://schema.org","@graph":[
+ {"@type":"CollectionPage","name":title,"description":description,"url":abs_url('achadinhos/' ~ c.slug),"inLanguage":"pt-BR"},
+ {"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Início","item":abs_url('')},{"@type":"ListItem","position":2,"name":"Achadinhos","item":abs_url('achadinhos')},{"@type":"ListItem","position":3,"name":c.nome,"item":abs_url('achadinhos/' ~ c.slug)}]}]}) }}</script>
+{% endblock %}
+{% block main %}
+<header class="page-head" style="background:{{ c.cor }}">
+  <div class="page-head-in">
+    {{ m.crumbs([("Início", url('')), ("Achadinhos", url('achadinhos')), (c.nome, None)]) }}
+    <h1>{{ title }}</h1><p>{{ c.desc }}</p>
+  </div>
+</header>
+<section class="band">
+  {{ m.chips_categorias(c.slug) }}
+  {% if items %}{{ m.vitrine_afiliados(items, "categoria-" ~ c.slug) }}
+  {% else %}<div class="empty"><h2>Ainda estamos escolhendo os achadinhos desta categoria</h2><p>Só entra aqui o que a gente indicaria para a família. Enquanto isso, veja os destaques.</p><a class="btn btn-amber" href="{{ url('achadinhos') }}">Ver todos os achadinhos</a></div>{% endif %}
+  {% if c.slug == "moda" %}<div class="sec-head" style="margin-top:40px"><h2>Para quem ama pets: coleção Pet Lover</h2></div>{% if COLECAO %}{{ m.vitrine_colecao(COLECAO[:4]) }}{% else %}{{ m.banner_colecao(True) }}{% endif %}{% endif %}
+</section>
+{% endblock %}

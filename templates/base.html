@@ -22,6 +22,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=Fraunces:opsz,wght,SOFT@9..144,600..800,100&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="{{ url('assets/site.css') }}?v={{ asset_v }}">
+<link rel="stylesheet" href="{{ url('assets/loja.css') }}?v={{ asset_v }}">
 <script>
 /* LGPD: Consent Mode v2 — tudo negado até o leitor escolher */
 window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}
@@ -38,17 +39,26 @@ try{if(localStorage.getItem('ptf-consent')==='all'){gtag('consent','update',{ad_
 <header class="top">
   <div class="top-in">
     <a class="brand" href="{{ url('') }}" aria-label="{{ cfg.site.name }} — página inicial">{{ m.logo(38) }}<span>Por Trás<br>do Focinho</span></a>
-    <nav class="nav" aria-label="Categorias">
-      <button class="nav-toggle" aria-expanded="false" aria-controls="menu">Menu</button>
-      <ul id="menu">
-        {% for c in cats %}<li><a href="{{ url('categoria/' ~ c.slug) }}">{{ c.short }}</a></li>{% endfor %}
-        {% if natal_season %}<li class="hl"><a href="{{ url('natal') }}">Natal</a></li>{% endif %}
-        <li class="hl"><a href="{{ url('patas-que-transformam') }}">Patas que Transformam</a></li>
-      </ul>
-    </nav>
-    <button class="search-btn" type="button" aria-haspopup="dialog" aria-controls="search"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="2.4"/><path d="M15.5 15.5 L21 21" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg><span>Buscar</span></button>
-    <a class="btn btn-yt yt-top" href="{{ cfg.social.youtube_subscribe }}" target="_blank" rel="noopener">YouTube</a>
+    <form class="top-search" role="search" action="{{ url('busca') }}" onsubmit="return false">
+      <label class="sr" for="ts">Buscar produtos, categorias e artigos</label>
+      <input id="ts" type="search" placeholder="O que seu pet precisa hoje?" autocomplete="off" data-open-search>
+      <button type="button" class="ts-btn" data-open-search aria-label="Buscar"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="2.4"/><path d="M15.5 15.5 L21 21" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg></button>
+    </form>
+    <a class="top-ico" href="{{ url('minha-conta') }}"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg><span>Minha conta</span></a>
+    <a class="top-ico top-cart" href="{{ url('carrinho') }}"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M3 4h2.5l2.2 11h10.6L21 7H6.5"/><circle cx="9" cy="19.5" r="1.5"/><circle cx="17" cy="19.5" r="1.5"/></svg><span>Carrinho</span><b class="cart-n" data-cart-count hidden>0</b></a>
   </div>
+  <nav class="nav2" aria-label="Seções">
+    <ul>
+      <li><a href="{{ url('categorias') }}">Categorias</a></li>
+      <li><a href="{{ url('achadinhos') }}">Achadinhos</a></li>
+      <li><a href="{{ url('ofertas') }}">Ofertas</a></li>
+      <li class="hl"><a href="{{ url('colecao') }}">Nossa coleção</a></li>
+      <li><a href="{{ url('blog') }}">Blog</a></li>
+      {% if natal_season %}<li><a href="{{ url('natal') }}">Natal</a></li>{% endif %}
+      <li><a href="{{ url('patas-que-transformam') }}">Patas que Transformam</a></li>
+      <li><a href="{{ url('videos') }}">Vídeos</a></li>
+    </ul>
+  </nav>
 </header>
 
 <main id="conteudo">{% block main %}{% endblock %}</main>
@@ -61,6 +71,11 @@ try{if(localStorage.getItem('ptf-consent')==='all'){gtag('consent','update',{ad_
       <p class="social"><a href="{{ cfg.social.youtube }}" target="_blank" rel="noopener">YouTube</a>{% if cfg.social.instagram %} <a href="{{ cfg.social.instagram }}" target="_blank" rel="noopener">Instagram</a>{% endif %}{% if cfg.social.tiktok %} <a href="{{ cfg.social.tiktok }}" target="_blank" rel="noopener">TikTok</a>{% endif %} <a href="{{ url('feed.xml') }}">RSS</a></p>
     </div>
     <div><h2>Explore</h2><ul>{% for c in cats %}<li><a href="{{ url('categoria/' ~ c.slug) }}">{{ c.name }}</a></li>{% endfor %}</ul></div>
+    <div><h2>Loja</h2><ul>
+      <li><a href="{{ url('colecao') }}">Nossa coleção</a></li><li><a href="{{ url('achadinhos') }}">Achadinhos</a></li><li><a href="{{ url('pre-venda') }}">Como funciona a pré-venda</a></li>
+      <li><a href="{{ url('entrega') }}">Entrega e prazos</a></li><li><a href="{{ url('trocas-e-devolucoes') }}">Trocas, devoluções e reembolso</a></li>
+      <li><a href="{{ url('faq') }}">Perguntas frequentes</a></li><li><a href="{{ url('minha-conta') }}">Acompanhar pedido</a></li>
+      {% if cfg.store.whatsapp %}<li><a href="https://wa.me/{{ cfg.store.whatsapp }}" target="_blank" rel="noopener">WhatsApp</a></li>{% endif %}</ul></div>
     <div><h2>O projeto</h2><ul>
       <li><a href="{{ url('sobre') }}">Sobre nós</a></li><li><a href="{{ url('patas-que-transformam') }}">Patas que Transformam</a></li>
       <li><a href="{{ url('achadinhos') }}">Achadinhos do Focinho</a></li><li><a href="{{ url('loja') }}">Loja</a></li><li><a href="{{ url('videos') }}">Vídeos</a></li>
@@ -72,12 +87,12 @@ try{if(localStorage.getItem('ptf-consent')==='all'){gtag('consent','update',{ad_
       <li><a href="{{ url('politica-de-privacidade') }}">Privacidade</a></li><li><a href="{{ url('politica-de-cookies') }}">Cookies</a></li>
       <li><a href="{{ url('termos-de-uso') }}">Termos de uso</a></li><li><button type="button" class="linkish" data-cookie-open>Preferências de cookies</button></li></ul></div>
   </div>
-  <p class="foot-legal">© {{ year }} {{ cfg.site.name }}. O conteúdo deste site é informativo e não substitui a consulta com um médico-veterinário.</p>
+  <p class="foot-legal">© {{ year }} {{ cfg.site.name }}.{% if cfg.store.razao_social %} {{ cfg.store.razao_social }}{% if cfg.store.cnpj %} · CNPJ {{ cfg.store.cnpj }}{% endif %} · {{ cfg.site.email }}.{% endif %} O conteúdo deste site é informativo e não substitui a consulta com um médico-veterinário.</p>
 </footer>
 
 <div class="search" id="search" role="dialog" aria-modal="true" aria-label="Buscar no site" hidden>
   <div class="search-box">
-    <div class="search-row"><label class="sr" for="q">Buscar</label><input id="q" type="search" placeholder="Ex.: ansiedade, filhote, ronronar…" autocomplete="off"><button type="button" class="search-close">Fechar</button></div>
+    <div class="search-row"><label class="sr" for="q">Buscar</label><input id="q" type="search" placeholder="Ex.: fonte para gato, camiseta, ansiedade…" autocomplete="off"><button type="button" class="search-close">Fechar</button></div>
     <ul class="search-res" aria-live="polite"></ul>
   </div>
 </div>
@@ -87,7 +102,8 @@ try{if(localStorage.getItem('ptf-consent')==='all'){gtag('consent','update',{ad_
   <div><button class="btn btn-ghost" data-consent="essential">Só os essenciais</button><button class="btn btn-amber" data-consent="all">Aceitar todos</button></div>
 </div>
 
-<script>window.PTF={root:"{{ url('') | replace('index.html','') }}",mode:"{{ MODE }}",idx:"{{ url('search-index.json') }}",guide:"{{ url('guia-gratuito') }}"};</script>
+<script>window.PTF={root:"{{ url('') | replace('index.html','') }}",mode:"{{ MODE }}",idx:"{{ url('search-index.json') }}",guide:"{{ url('guia-gratuito') }}",api:"{{ loja_cfg.api }}",pixel:"{{ cfg.analytics.meta_pixel_id or '' }}",ga:"{{ cfg.analytics.ga4_id or '' }}"};</script>
 <script src="{{ url('assets/site.js') }}?v={{ asset_v }}" defer></script>
+<script src="{{ url('assets/loja.js') }}?v={{ asset_v }}" defer></script>
 </body>
 </html>

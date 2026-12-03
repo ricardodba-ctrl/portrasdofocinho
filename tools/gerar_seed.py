@@ -1,0 +1,41 @@
+#!/usr/bin/env python3
+"""Gera loja-api/migrations/0002_catalogo.sql a partir de:
+  data/collection.yaml + data/collection-precos.yaml  -> produtos e variantes (todos com aprovado = 0, ativo = 0)
+  data/products.yaml                                  -> afiliados (links copiados exatamente como estão)
+Rode de novo sempre que o catálogo mudar; os INSERTs usam ON CONFLICT para não apagar dados do painel.
+"""
+from pathlib import Path
+import unicodedata
+import yaml
+
+ROOT = Path(__file__).resolve().parent.parent
+C = yaml.safe_load((ROOT / "data/collection.yaml").read_text(encoding="utf-8"))
+PR = yaml.safe_load((ROOT / "data/collection-precos.yaml").read_text(encoding="utf-8"))
+AF = yaml.safe_load((ROOT / "data/products.yaml").read_text(encoding="utf-8"))["items"]
+
+q = lambda s: "NULL" if s is None else "'" + str(s).replace("'", "''") + "'"
+cent = lambda v: int(round(v * 100))
+
+out = ["-- Gerado por tools/gerar_seed.py — catálogo inicial. Modelos entram NÃO aprovados e FORA de venda.", ""]
+for ordem, it in enumerate(C["items"]):
+    pr = PR[it["id"]]
+    out.append(
+        "INSERT INTO produtos (id, tipo, nome, descricao, preco, custo, prevenda, prazo_dias, aprovado, ativo, destaque, ordem) VALUES "
+        f"({q(it['id'])}, {q(it['tipo'])}, {q(it['nome'])}, {q(it['descricao'])}, {cent(pr['preco'])}, {cent(pr['custo'])}, 1, "
+        f"{C['defaults']['prazo_dias']}, 0, 0, {1 if it.get('destaque') else 0}, {ordem}) "
+        "ON CONFLICT (id) DO UPDATE SET nome = excluded.nome, descricao = excluded.descricao;")
+    for cor in it["cores"]:
+        for tam in it.get("tamanhos", C["defaults"]["tamanhos_adulto"]):
+            sku = unicodedata.normalize("NFKD", f"{it['id']}-{cor}-{tam}".lower()).encode("ascii", "ignore").decode()
+            out.append(f"INSERT INTO variantes (sku, produto_id, cor, tamanho) VALUES ({q(sku)}, {q(it['id'])}, {q(C['colors'][cor]['nome'])}, {q(tam)}) ON CONFLICT (sku) DO NOTHING;")
+out.append("")
+for ordem, a in enumerate(AF):
+    loja, link = next(iter((a.get("links") or {"Busca": ""}).items()))
+    if not link:
+        continue
+    out.append(
+        "INSERT INTO afiliados (id, nome, para_quem, por_que, categoria, animal, loja, link, imagem, ordem, destaque) VALUES "
+        f"({q(a['id'])}, {q(a['name'])}, {q(a.get('for', ''))}, {q(a.get('why', ''))}, {q(a.get('categoria', ''))}, {q(a.get('animal', 'ambos'))}, {q(loja)}, {q(link)}, {q(a.get('image', ''))}, {ordem}, {1 if a['id'].startswith('ml-') else 0}) "
+        "ON CONFLICT (id) DO NOTHING;")
+(ROOT / "loja-api/migrations/0002_catalogo.sql").write_text("\n".join(out) + "\n", encoding="utf-8")
+print(f"{len(C['items'])} produtos, {sum(1 for l in out if 'INTO variantes' in l)} variantes, {sum(1 for l in out if 'INTO afiliados' in l)} afiliados")

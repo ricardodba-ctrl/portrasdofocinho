@@ -58,6 +58,17 @@
   </div>
 </article>
 
+{# Vitrine depois do texto (nunca no meio da leitura). Artigos de saúde ficam sem vitrine para não parecer indicação médica. #}
+{% if a.category != "saude" %}
+{% set bicho = "gatos" if a.animal == "cat" else "cachorros" %}
+{% set achados = AFILIADOS | selectattr("id", "in", [] if not a.products else a.products) | list %}
+{% set achados = (achados + (AFILIADOS | rejectattr("id", "in", a.products or []) | selectattr("animal", "in", ["gatos" if bicho == "gatos" else "caes", "ambos"]) | list))[:4] %}
+{% if achados %}<section class="band art-vitrine">
+  <div class="sec-head"><h2>Achadinhos para {{ "gatos" if bicho == "gatos" else "cães" }}</h2><a class="more" href="{{ url('achadinhos/' ~ bicho) }}">Ver todos</a></div>
+  {{ m.vitrine_afiliados(achados, "artigo-" ~ a.slug) }}
+  {% if COLECAO %}<p class="small" style="margin-top:16px">Da nossa coleção: <a href="{{ url('colecao') }}">camisetas, moletons e bonés Pet Lover</a>.</p>{% endif %}
+</section>{% endif %}
+{% endif %}
 <section class="band band-tint">
   <div class="sec-head"><h2>Continue lendo</h2></div>
   {{ m.card_row(related(a, 4), "m") }}

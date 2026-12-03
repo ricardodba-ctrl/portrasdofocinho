@@ -1,0 +1,32 @@
+# API da loja — Cloudflare Workers (plano gratuito) + D1.
+# Passo a passo completo em loja-api/README.md. Segredos NUNCA ficam neste arquivo:
+#   npx wrangler@4 secret put MP_ACCESS_TOKEN      (comece com o token de TESTE)
+#   npx wrangler@4 secret put MP_WEBHOOK_SECRET
+#   npx wrangler@4 secret put ADMIN_PASSWORD
+#   npx wrangler@4 secret put SESSION_SECRET
+#   npx wrangler@4 secret put BREVO_API_KEY        (opcional até ter e-mail)
+#   npx wrangler@4 secret put GITHUB_TOKEN         (opcional: botão "Publicar site agora")
+name = "ptf-loja"
+main = "src/index.js"
+compatibility_date = "2026-11-01"
+workers_dev = true
+# Domínio próprio (depois de mover o DNS para a Cloudflare):
+# routes = [{ pattern = "loja-api.portrasdofocinho.com", custom_domain = true }]
+
+[vars]
+SITE_URL = "https://portrasdofocinho.com"
+SITE_ORIGINS = "https://portrasdofocinho.com"
+API_URL = "https://ptf-loja.SEU-SUBDOMINIO.workers.dev"   # PENDENTE: trocar pela URL que o deploy mostrar
+MP_AMBIENTE = "teste"                                      # só mude para "producao" depois dos testes no sandbox
+EMAIL_REMETENTE = ""                                       # PENDENTE: ex. loja@portrasdofocinho.com (verificado no Brevo)
+EMAIL_RESPOSTA = "contato@portrasdofocinho.com"
+GITHUB_REPO = "ricardodba-ctrl/portrasdofocinho"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "ptf-loja"
+database_id = "PENDENTE-rodar-wrangler-d1-create"
+migrations_dir = "migrations"
+
+[triggers]
+crons = ["30 6 * * *"]   # expira pedidos não pagos há mais de 4 dias

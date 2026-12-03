@@ -1,0 +1,9 @@
+{% extends "base.html" %}
+{% block main %}
+<header class="page-head"><div class="page-head-in">{{ m.crumbs([("Início", url('')), ("Categorias", None)]) }}<h1>Categorias</h1><p>Achadinhos por categoria, a coleção Pet Lover e os artigos do blog por tema.</p></div></header>
+<section class="band"><div class="sec-head"><h2>Achadinhos</h2></div>
+  <div class="cat-tiles">{% for c in LOJA_CATS %}<a href="{{ url('achadinhos/' ~ c.slug) }}" style="--c:{{ c.cor }}"><span class="cc-ico">{{ m.icone_cat(c.slug) }}</span><b>{{ c.nome }}</b><span>{{ c.desc }}</span></a>{% endfor %}</div></section>
+<section class="band band-tint"><div class="sec-head"><h2>Nossa coleção</h2></div><p><a class="btn btn-amber" href="{{ url('colecao') }}">Coleção Pet Lover</a></p></section>
+<section class="band"><div class="sec-head"><h2>Blog por tema</h2></div>
+  <div class="cat-tiles">{% for c in cats %}<a href="{{ url('categoria/' ~ c.slug) }}" style="--c:{{ c.color }}"><b>{{ c.name }}</b><span>{{ c.desc }}</span></a>{% endfor %}</div></section>
+{% endblock %}

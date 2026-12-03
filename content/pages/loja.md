@@ -5,6 +5,14 @@ description: Camisetas e produtos com frases e estampas pet. Peças solidárias 
 width: wide
 ---
 
+## Coleção Pet Lover
+
+Camisetas, moletons e bonés originais do Por Trás do Focinho, em pré-venda com prazo, cancelamento e reembolso claros. [Conheça a coleção](@page:colecao).
+
+[[colecao]]
+
+## Coleção 01 solidária
+
 [[loja]]
 
 ## O que vem por aí

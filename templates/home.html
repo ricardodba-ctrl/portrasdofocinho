@@ -7,23 +7,31 @@
   "potentialAction":{"@type":"SearchAction","target":abs_url('busca')~"?q={search_term_string}","query-input":"required name=search_term_string"}}]}) }}</script>
 {% endblock %}
 {% block main %}
-{% set lead = articles | selectattr("featured") | first or articles[0] %}
-{% set pillars = articles | selectattr("pillar") | rejectattr("slug", "equalto", lead.slug) | list %}
-{% set latest = articles | rejectattr("slug", "equalto", lead.slug) | list %}
-<section class="hero" style="--c:{{ lead.cat.color }}">
-  <div class="hero-in">
-    <div class="hero-txt">
-      <p class="kicker light"><a href="{{ url('categoria/' ~ lead.category) }}">{{ lead.cat.short }}</a>{% if lead.format_obj %}<span class="fmt">{{ lead.format_obj.name }}</span>{% endif %}</p>
-      <h1><a href="{{ url(lead.path) }}">{{ lead.title }}</a></h1>
-      <p class="hero-dek">{{ lead.description }}</p>
-      <a class="btn btn-amber" href="{{ url(lead.path) }}">Ler o guia completo</a>
-    </div>
-    <a class="hero-art" href="{{ url(lead.path) }}" tabindex="-1" aria-hidden="true"><img src="{{ url('assets/covers/home.svg') }}" alt="" width="1600" height="900"></a>
+{% set destaques = AFILIADOS | selectattr("destaque") | list %}
+{% set caes = AFILIADOS | selectattr("animal", "in", ["caes", "ambos"]) | list %}
+{% set gatos = AFILIADOS | selectattr("animal", "in", ["gatos", "ambos"]) | list %}
+{% set com_desconto = AFILIADOS | selectattr("desconto") | list %}
+{% set redacao = AFILIADOS | rejectattr("destaque") | list %}
+{% set pillars = articles | selectattr("pillar") | list %}
+
+<section class="home-top">
+  <div class="home-top-in">
+    <h1 class="sr">{{ cfg.site.name }}: achadinhos, coleção Pet Lover e tudo sobre cães e gatos</h1>
+    {{ m.chips_categorias() }}
   </div>
-  <form class="hero-search" role="search" onsubmit="return false">
-    <label for="hs">O que seu pet está fazendo que você quer entender?</label>
-    <div><input id="hs" type="search" placeholder="Ex.: por que meu cachorro me segue" data-open-search><button class="btn btn-pink" type="button" data-open-search>Buscar</button></div>
-  </form>
+</section>
+
+{{ m.banner_colecao() }}
+
+<section class="band" id="achadinhos-do-momento">
+  <div class="sec-head"><h2>Achadinhos do momento</h2><p>Produtos úteis que escolhemos para a rotina de cães e gatos, com o motivo de cada escolha.</p><a class="more" href="{{ url('achadinhos') }}">Ver todos os achadinhos</a></div>
+  {{ m.vitrine_afiliados(destaques[:8], "achadinhos-do-momento") }}
+</section>
+
+<section class="band band-original">
+  <div class="sec-head"><h2><span class="kick-orig">Por Trás do Focinho</span> Original</h2><p>Camisetas, moletons e bonés com arte própria, pensados como moda e não como fantasia. Feitos sob encomenda, em pré-venda.</p>{% if COLECAO %}<a class="more" href="{{ url('colecao') }}">Ver a coleção</a>{% endif %}</div>
+  {% if COLECAO %}{{ m.vitrine_colecao(COLECAO[:4]) }}
+  {% else %}<div class="orig-breve"><p><b>A coleção Pet Lover está na reta final de aprovação.</b> Quer saber primeiro quando a pré-venda abrir? Deixe seu e-mail logo abaixo.</p><a class="btn btn-amber" href="#nl-band">Quero ser avisado</a></div>{% endif %}
 </section>
 
 {% if natal_season %}
@@ -33,42 +41,40 @@
 </section>
 {% endif %}
 
+<section class="band band-tint">
+  <div class="sec-head"><h2>Para cachorros</h2><a class="more" href="{{ url('achadinhos/cachorros') }}">Ver tudo para cães</a></div>
+  {{ m.vitrine_afiliados(caes[:4], "para-caes") }}
+</section>
+
 <section class="band">
-  <div class="sec-head"><h2>Comece por aqui</h2><p>Os guias completos que respondem às dúvidas mais comuns de quem convive com cães e gatos.</p></div>
-  {{ m.card_row(pillars[:3], "l") }}
+  <div class="sec-head"><h2>Para gatos</h2><a class="more" href="{{ url('achadinhos/gatos') }}">Ver tudo para gatos</a></div>
+  {{ m.vitrine_afiliados(gatos[:4], "para-gatos") }}
+</section>
+
+{% if com_desconto %}
+<section class="band band-tint">
+  <div class="sec-head"><h2>Ofertas com preço conferido</h2><a class="more" href="{{ url('ofertas') }}">Ver ofertas</a></div>
+  {{ m.vitrine_afiliados(com_desconto[:4], "ofertas") }}
+</section>
+{% endif %}
+
+<section class="band">
+  <div class="sec-head"><h2>Novidades na curadoria</h2><p>Os últimos achadinhos que entraram na seleção.</p></div>
+  {{ m.vitrine_afiliados((destaques | reverse | list)[:4], "novidades") }}
 </section>
 
 <section class="band band-tint">
-  <div class="sec-head"><h2>Últimos artigos</h2></div>
-  {{ m.card_row(latest[:8], "s") }}
+  <div class="sec-head"><h2>Recomendados pela redação</h2><p>Itens que aparecem nos nossos guias de compra, para quem quer escolher pelo que importa.</p><a class="more" href="{{ url('categoria/guia-de-compras') }}">Ler os guias de compra</a></div>
+  {{ m.vitrine_afiliados(redacao[:4], "recomendados") }}
+</section>
+
+<section class="band">
+  <div class="sec-head"><h2>Do blog</h2><p>O que seu pet sente, pensa e precisa, explicado com carinho e ciência.</p><a class="more" href="{{ url('blog') }}">Ver todos os artigos</a></div>
+  {{ m.card_row(articles[:6], "s") }}
+  {% if pillars %}<h3 class="sub-h">Comece por aqui</h3>{{ m.card_row(pillars[:3], "m") }}{% endif %}
 </section>
 
 {{ m.ad("in_feed") }}
-
-{% for slug in ["comportamento", "voce-sabia", "saude", "historias", "gatos"] %}
-{% set c = CAT[slug] %}{% set items = articles | selectattr("category", "equalto", slug) | list %}
-{% if items %}
-<section class="band cat-band" style="--c:{{ c.color }}">
-  <div class="sec-head"><h2><a href="{{ url('categoria/' ~ slug) }}">{{ c.name }}</a></h2><p>{{ c.desc }}</p><a class="more" href="{{ url('categoria/' ~ slug) }}">Ver tudo de {{ c.short }}</a></div>
-  {{ m.card_row(items[:4], "m") }}
-</section>
-{% endif %}
-{% endfor %}
-
-<section class="band buy" style="--c:{{ CAT['guia-de-compras'].color }}">
-  <div class="sec-head"><h2>Guias de compra sem enrolação</h2><p>Como escolher pelo que importa para o seu pet. Sem notas inventadas e sem “top 10” de propaganda.</p></div>
-  {{ m.card_row(articles | selectattr("category", "equalto", "guia-de-compras") | list, "m") }}
-  <div class="picks">
-    <h3>Recomendações do momento</h3>
-    <ul>{% for p in PRODUCTS.values() | list %}{% if loop.index <= 6 %}<li>{% if p.image %}<img class="pick-img" src="{{ p.image }}" alt="" width="64" height="64" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="this.remove()">{% endif %}<b>{{ p.name }}</b><span>{{ p.for }}</span><a href="{{ aff_links(p)[0][1] }}" rel="sponsored nofollow noopener" target="_blank" data-aff="{{ p.id }}|Amazon">Ver opções</a></li>{% endif %}{% endfor %}</ul>
-    <p class="small">Links de afiliado. <a href="{{ url('politica-de-afiliados') }}">Entenda</a>.</p>
-  </div>
-</section>
-
-<section class="band videos">
-  <div class="sec-head"><h2>Assista aos vídeos mais recentes</h2><p>O que você lê aqui, você vê no canal. Vídeos e Shorts toda semana.</p><a class="btn btn-yt" href="{{ cfg.social.youtube_subscribe }}" target="_blank" rel="noopener">Inscrever-se no canal</a></div>
-  {{ m.video_grid() }}
-</section>
 
 <section class="band patas">
   <div class="patas-in">
@@ -82,10 +88,10 @@
   </div>
 </section>
 
-<section class="band">{{ m.newsletter("band") }}</section>
+<section class="band" id="nl-band">{{ m.newsletter("band") }}</section>
 
-<section class="band band-tint">
-  <div class="sec-head"><h2>Histórias que você não pode perder</h2><p>Histórias reais, documentadas e com fonte. E a sua pode ser a próxima: <a href="{{ url('envie-sua-historia') }}">envie a sua</a>.</p></div>
-  {{ m.card_row(articles | selectattr("category", "equalto", "historias") | list, "m") }}
+<section class="band videos band-tint">
+  <div class="sec-head"><h2>Assista aos vídeos mais recentes</h2><a class="btn btn-yt" href="{{ cfg.social.youtube_subscribe }}" target="_blank" rel="noopener">Inscrever-se no canal</a></div>
+  {{ m.video_grid() }}
 </section>
 {% endblock %}

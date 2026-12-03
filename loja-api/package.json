@@ -1,0 +1,14 @@
+{
+  "name": "ptf-loja-api",
+  "private": true,
+  "type": "module",
+  "description": "API da loja Por Trás do Focinho (Cloudflare Worker + D1). Sem dependências em produção.",
+  "scripts": {
+    "test": "node --test test/api.test.js",
+    "dev": "npx wrangler@4 dev --local --port 8787",
+    "db:local": "npx wrangler@4 d1 migrations apply ptf-loja --local",
+    "db:remote": "npx wrangler@4 d1 migrations apply ptf-loja --remote",
+    "deploy": "npx wrangler@4 deploy"
+  },
+  "engines": { "node": ">=24" }
+}

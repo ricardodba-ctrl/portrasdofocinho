@@ -1,0 +1,7 @@
+{% extends "base.html" %}
+{% block main %}
+<header class="page-head"><div class="page-head-in">{{ m.crumbs([("Início", url('')), ("Blog", None)]) }}<h1>Blog</h1><p>{{ cfg.site.tagline }}</p></div></header>
+<section class="band"><nav class="blog-cats" aria-label="Temas"><ul>{% for c in cats %}<li><a href="{{ url('categoria/' ~ c.slug) }}" style="--c:{{ c.color }}">{{ c.short }}</a></li>{% endfor %}</ul></nav>
+  {{ m.card_row(articles, "m") }}</section>
+<section class="band band-tint">{{ m.newsletter("band") }}</section>
+{% endblock %}

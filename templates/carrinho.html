@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% block bodyclass %}loja{% endblock %}
+{% block main %}
+<section class="band">
+  {{ m.crumbs([("Início", url('')), ("Carrinho", None)]) }}
+  <h1>Seu carrinho</h1>
+  <div class="cart" data-carrinho>
+    <div class="cart-itens" data-cart-itens><p class="small">Carregando…</p></div>
+    <aside class="cart-resumo" data-cart-resumo hidden>
+      <h2>Resumo</h2>
+      <dl><dt>Subtotal</dt><dd data-subtotal></dd><dt>Frete</dt><dd data-frete></dd><dt class="tot">Total</dt><dd class="tot" data-total></dd></dl>
+      <div class="prev-box" data-prev-aviso hidden><p><b>Pedido de pré-venda.</b> Produção depois da confirmação do pagamento. Envio do 1º lote em até <b data-prazo-dias>30</b> dias, até <b data-prazo-data></b>. Você pode cancelar e ser reembolsado até a produção começar.</p></div>
+      <a class="btn btn-amber" href="{{ url('finalizar') }}" data-ir-finalizar>Continuar para os dados de entrega</a>
+      <p class="small">Pagamento pelo Mercado Pago: PIX, cartão de crédito e outros meios. A confirmação vem do Mercado Pago, não desta página.</p>
+    </aside>
+  </div>
+</section>
+{% endblock %}
