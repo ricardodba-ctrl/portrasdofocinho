@@ -139,12 +139,12 @@ items:
     tamanhos: [Único]
 
   # ================================================================ PATAS QUE TRANSFORMAM (premium, solidária)
-  # PROPOSTA de 03/12/2026: aguardando aprovação do dono (prancha docs/colecao-patas-aprovacao.html).
+  # 4 modelos APROVADOS pelo dono em 03/12/2026 (prancha docs/colecao-patas-aprovacao.html).
   # Diferenças da Pet Lover: malha pesada 240 g/m², bordado em 2 cores, edição numerada de 100 peças por modelo,
   # caixa de presente com cartão numerado e doação fixa por peça para ações de apoio animal (ver data/pricing.yaml).
   - id: cam-patas-horizonte
     colecao: patas
-    aprovado: false
+    aprovado: true
     tipo: camiseta
     nome: "Camiseta Horizonte"
     conceito: "Um cão e um gato, de costas, olhando o sol nascer juntos. A primeira manhã de uma vida nova, contada nas costas."
@@ -156,7 +156,7 @@ items:
     edicao: 100
   - id: cam-patas-recomeco
     colecao: patas
-    aprovado: false
+    aprovado: true
     tipo: camiseta
     nome: "Camiseta Recomeço"
     conceito: "Quatro pegadas que atravessam o peito e chegam em casa. Todo recomeço tem quatro patas."
@@ -168,7 +168,7 @@ items:
     edicao: 100
   - id: mol-patas-transformam
     colecao: patas
-    aprovado: false
+    aprovado: true
     tipo: moletom
     nome: "Moletom Patas que Transformam"
     conceito: "O selo grande da campanha nas costas e a frase que dá sentido a tudo: você veste uma ideia e ajuda a transformar uma vida."
@@ -180,7 +180,7 @@ items:
     edicao: 100
   - id: bone-patas-selo
     colecao: patas
-    aprovado: false
+    aprovado: true
     tipo: bone
     nome: "Boné Selo Patas"
     conceito: "O selo Patas que Transformam bordado em 2 cores num boné de veludo cotelê. O acessório premium da campanha."

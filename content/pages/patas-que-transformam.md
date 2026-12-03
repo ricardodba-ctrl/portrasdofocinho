@@ -9,8 +9,8 @@ O **Patas que Transformam** é o braço social do Por Trás do Focinho. A ideia 
 
 ## Como funciona
 
-1. Você compra uma camiseta solidária da coleção **Amor que Transforma**.
-2. **R$ 7 de cada camiseta** vão para ações de apoio animal: castração, ração, tratamento veterinário e apoio a ONGs e protetores.
+1. Você compra uma peça da [coleção premium Patas que Transformam](/colecao/patas-que-transformam/) (Coleção 01 · Amor que Transforma), em edição numerada de 100 peças por modelo.
+2. **Uma parte fixa de cada peça** vai para ações de apoio animal: **R$ 20 por camiseta, R$ 35 pelo moletom e R$ 15 pelo boné**. O valor entra no preço sem margem: a loja não lucra sobre a doação. Ele é usado em castração, ração, tratamento veterinário e apoio a ONGs e protetores.
 3. Cada real destinado é registrado nesta página, com valor, data, para quem foi e o que foi feito.
 
 ## A campanha atual

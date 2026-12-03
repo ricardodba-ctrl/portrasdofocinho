@@ -53,7 +53,7 @@ store:
   # Loja Nuvemshop (ainda com produtos de exemplo em 02/12/2026): https://patasemfoco.lojavirtualnuvem.com.br
   # Volte a preencher quando a Coleção 01 estiver cadastrada com fotos e preços reais.
   url: ""
-  donation_per_item: 7        # R$ destinados por camiseta solidária (configurável)
+  donation_per_item: 20       # R$ por camiseta da coleção premium Patas que Transformam (moletom 35, boné 15: data/pricing.yaml)
   campaign_name: "Primeira Missão: 100 camisetas, um propósito"
   campaign_goal: 100
   campaign_sold: 0            # atualizar manualmente ou via integração
