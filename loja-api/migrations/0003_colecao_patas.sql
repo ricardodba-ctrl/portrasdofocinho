@@ -1,0 +1,38 @@
+-- Gerado por tools/gerar_seed.py — coleção premium Patas que Transformam. Entra FORA de venda (ativo = 0) e sem aprovação.
+
+INSERT INTO produtos (id, tipo, nome, descricao, preco, custo, prevenda, prazo_dias, aprovado, ativo, destaque, ordem) VALUES ('cam-patas-horizonte', 'camiseta', 'Camiseta Horizonte', 'Camiseta premium de malha pesada (algodão penteado 240 g/m², toque amaciado, modelagem boxy) com o selo Patas que Transformam bordado em 2 cores no peito e a ilustração Horizonte em silk de 2 cores nas costas. Edição numerada de 100 peças.', 25390, 12400, 1, 30, 0, 0, 1, 11) ON CONFLICT (id) DO UPDATE SET nome = excluded.nome, descricao = excluded.descricao, aprovado = excluded.aprovado;
+INSERT INTO variantes (sku, produto_id, cor, tamanho) VALUES ('cam-patas-horizonte-cru-p', 'cam-patas-horizonte', 'Cru', 'P') ON CONFLICT (sku) DO NOTHING;
+INSERT INTO variantes (sku, produto_id, cor, tamanho) VALUES ('cam-patas-horizonte-cru-m', 'cam-patas-horizonte', 'Cru', 'M') ON CONFLICT (sku) DO NOTHING;
+INSERT INTO variantes (sku, produto_id, cor, tamanho) VALUES ('cam-patas-horizonte-cru-g', 'cam-patas-horizonte', 'Cru', 'G') ON CONFLICT (sku) DO NOTHING;
+INSERT INTO variantes (sku, produto_id, cor, tamanho) VALUES ('cam-patas-horizonte-cru-gg', 'cam-patas-horizonte', 'Cru', 'GG') ON CONFLICT (sku) DO NOTHING;
+INSERT INTO variantes (sku, produto_id, cor, tamanho) VALUES ('cam-patas-horizonte-cru-xg', 'cam-patas-horizonte', 'Cru', 'XG') ON CONFLICT (sku) DO NOTHING;
+INSERT INTO variantes (sku, produto_id, cor, tamanho) VALUES ('cam-patas-horizonte-floresta-p', 'cam-patas-horizonte', 'Verde floresta', 'P') ON CONFLICT (sku) DO NOTHING;
+INSERT INTO variantes (sku, produto_id, cor, tamanho) VALUES ('cam-patas-horizonte-floresta-m', 'cam-patas-horizonte', 'Verde floresta', 'M') ON CONFLICT (sku) DO NOTHING;
+INSERT INTO variantes (sku, produto_id, cor, tamanho) VALUES ('cam-patas-horizonte-floresta-g', 'cam-patas-horizonte', 'Verde floresta', 'G') ON CONFLICT (sku) DO NOTHING;
+INSERT INTO variantes (sku, produto_id, cor, tamanho) VALUES ('cam-patas-horizonte-floresta-gg', 'cam-patas-horizonte', 'Verde floresta', 'GG') ON CONFLICT (sku) DO NOTHING;
+INSERT INTO variantes (sku, produto_id, cor, tamanho) VALUES ('cam-patas-horizonte-floresta-xg', 'cam-patas-horizonte', 'Verde floresta', 'XG') ON CONFLICT (sku) DO NOTHING;
+INSERT INTO produtos (id, tipo, nome, descricao, preco, custo, prevenda, prazo_dias, aprovado, ativo, destaque, ordem) VALUES ('cam-patas-recomeco', 'camiseta', 'Camiseta Recomeço', 'Camiseta premium de malha pesada (algodão penteado 240 g/m², toque amaciado, modelagem boxy) com a trilha de pegadas até a casa bordada em 2 cores no peito e a frase Todo recomeço tem quatro patas. em silk nas costas. Edição numerada de 100 peças.', 24890, 12200, 1, 30, 0, 0, 1, 12) ON CONFLICT (id) DO UPDATE SET nome = excluded.nome, descricao = excluded.descricao, aprovado = excluded.aprovado;
+INSERT INTO variantes (sku, produto_id, cor, tamanho) VALUES ('cam-patas-recomeco-vinho-p', 'cam-patas-recomeco', 'Vinho', 'P') ON CONFLICT (sku) DO NOTHING;
+INSERT INTO variantes (sku, produto_id, cor, tamanho) VALUES ('cam-patas-recomeco-vinho-m', 'cam-patas-recomeco', 'Vinho', 'M') ON CONFLICT (sku) DO NOTHING;
+INSERT INTO variantes (sku, produto_id, cor, tamanho) VALUES ('cam-patas-recomeco-vinho-g', 'cam-patas-recomeco', 'Vinho', 'G') ON CONFLICT (sku) DO NOTHING;
+INSERT INTO variantes (sku, produto_id, cor, tamanho) VALUES ('cam-patas-recomeco-vinho-gg', 'cam-patas-recomeco', 'Vinho', 'GG') ON CONFLICT (sku) DO NOTHING;
+INSERT INTO variantes (sku, produto_id, cor, tamanho) VALUES ('cam-patas-recomeco-vinho-xg', 'cam-patas-recomeco', 'Vinho', 'XG') ON CONFLICT (sku) DO NOTHING;
+INSERT INTO variantes (sku, produto_id, cor, tamanho) VALUES ('cam-patas-recomeco-cru-p', 'cam-patas-recomeco', 'Cru', 'P') ON CONFLICT (sku) DO NOTHING;
+INSERT INTO variantes (sku, produto_id, cor, tamanho) VALUES ('cam-patas-recomeco-cru-m', 'cam-patas-recomeco', 'Cru', 'M') ON CONFLICT (sku) DO NOTHING;
+INSERT INTO variantes (sku, produto_id, cor, tamanho) VALUES ('cam-patas-recomeco-cru-g', 'cam-patas-recomeco', 'Cru', 'G') ON CONFLICT (sku) DO NOTHING;
+INSERT INTO variantes (sku, produto_id, cor, tamanho) VALUES ('cam-patas-recomeco-cru-gg', 'cam-patas-recomeco', 'Cru', 'GG') ON CONFLICT (sku) DO NOTHING;
+INSERT INTO variantes (sku, produto_id, cor, tamanho) VALUES ('cam-patas-recomeco-cru-xg', 'cam-patas-recomeco', 'Cru', 'XG') ON CONFLICT (sku) DO NOTHING;
+INSERT INTO produtos (id, tipo, nome, descricao, preco, custo, prevenda, prazo_dias, aprovado, ativo, destaque, ordem) VALUES ('mol-patas-transformam', 'moletom', 'Moletom Patas que Transformam', 'Moletom canguru premium com capuz forrado, flanelado por dentro (420 g/m²), com o selo Patas que Transformam bordado em 2 cores no peito e o selo grande com a frase da campanha em silk de 2 cores nas costas. Edição numerada de 100 peças.', 45890, 22400, 1, 30, 0, 0, 1, 13) ON CONFLICT (id) DO UPDATE SET nome = excluded.nome, descricao = excluded.descricao, aprovado = excluded.aprovado;
+INSERT INTO variantes (sku, produto_id, cor, tamanho) VALUES ('mol-patas-transformam-floresta-p', 'mol-patas-transformam', 'Verde floresta', 'P') ON CONFLICT (sku) DO NOTHING;
+INSERT INTO variantes (sku, produto_id, cor, tamanho) VALUES ('mol-patas-transformam-floresta-m', 'mol-patas-transformam', 'Verde floresta', 'M') ON CONFLICT (sku) DO NOTHING;
+INSERT INTO variantes (sku, produto_id, cor, tamanho) VALUES ('mol-patas-transformam-floresta-g', 'mol-patas-transformam', 'Verde floresta', 'G') ON CONFLICT (sku) DO NOTHING;
+INSERT INTO variantes (sku, produto_id, cor, tamanho) VALUES ('mol-patas-transformam-floresta-gg', 'mol-patas-transformam', 'Verde floresta', 'GG') ON CONFLICT (sku) DO NOTHING;
+INSERT INTO variantes (sku, produto_id, cor, tamanho) VALUES ('mol-patas-transformam-floresta-xg', 'mol-patas-transformam', 'Verde floresta', 'XG') ON CONFLICT (sku) DO NOTHING;
+INSERT INTO variantes (sku, produto_id, cor, tamanho) VALUES ('mol-patas-transformam-vinho-p', 'mol-patas-transformam', 'Vinho', 'P') ON CONFLICT (sku) DO NOTHING;
+INSERT INTO variantes (sku, produto_id, cor, tamanho) VALUES ('mol-patas-transformam-vinho-m', 'mol-patas-transformam', 'Vinho', 'M') ON CONFLICT (sku) DO NOTHING;
+INSERT INTO variantes (sku, produto_id, cor, tamanho) VALUES ('mol-patas-transformam-vinho-g', 'mol-patas-transformam', 'Vinho', 'G') ON CONFLICT (sku) DO NOTHING;
+INSERT INTO variantes (sku, produto_id, cor, tamanho) VALUES ('mol-patas-transformam-vinho-gg', 'mol-patas-transformam', 'Vinho', 'GG') ON CONFLICT (sku) DO NOTHING;
+INSERT INTO variantes (sku, produto_id, cor, tamanho) VALUES ('mol-patas-transformam-vinho-xg', 'mol-patas-transformam', 'Vinho', 'XG') ON CONFLICT (sku) DO NOTHING;
+INSERT INTO produtos (id, tipo, nome, descricao, preco, custo, prevenda, prazo_dias, aprovado, ativo, destaque, ordem) VALUES ('bone-patas-selo', 'bone', 'Boné Selo Patas', 'Boné de 6 gomos em veludo cotelê, aba curva, fecho de metal, com o selo Patas que Transformam bordado em 2 cores na frente e o focinho na lateral. Edição numerada de 100 peças.', 18190, 8900, 1, 30, 0, 0, 0, 14) ON CONFLICT (id) DO UPDATE SET nome = excluded.nome, descricao = excluded.descricao, aprovado = excluded.aprovado;
+INSERT INTO variantes (sku, produto_id, cor, tamanho) VALUES ('bone-patas-selo-floresta-unico', 'bone-patas-selo', 'Verde floresta', 'Único') ON CONFLICT (sku) DO NOTHING;
+INSERT INTO variantes (sku, produto_id, cor, tamanho) VALUES ('bone-patas-selo-cru-unico', 'bone-patas-selo', 'Cru', 'Único') ON CONFLICT (sku) DO NOTHING;

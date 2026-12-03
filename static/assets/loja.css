@@ -172,3 +172,15 @@
 .regras{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:20px}
 .regras div{background:var(--card);border-radius:var(--r);padding:18px;border-top:5px solid var(--amber)}
 .regras p{font-size:15px;margin:0}
+
+/* Patas que Transformam (premium) */
+.pc-badge.pc-premium,.pc-badge-inline.premium{background:#1F3A2E;color:#F4A62A}
+.pdp-premium{border:1px solid #F4A62A;border-left-width:5px;border-radius:10px;padding:12px 16px;margin:0 0 18px;background:rgba(244,166,42,.08)}
+.pdp-premium p{margin:0 0 6px;font-size:15px}.pdp-premium p:last-child{margin:0}
+.patas-hero{background:#1F3A2E;color:#F3E7D3;border-radius:var(--r);padding:clamp(22px,5vw,48px);display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:28px;align-items:center}
+.patas-hero h1{color:#fff;font-size:clamp(32px,6vw,54px);margin:6px 0 12px}.patas-hero h1 em{color:#F4A62A;font-style:italic}
+.patas-hero .kick{color:#F4A62A;font:700 13px var(--sans);letter-spacing:.14em;text-transform:uppercase;margin:0}
+.patas-hero p{color:#D9E5DF;font-size:17px}.patas-hero img{width:100%;height:auto;border-radius:12px;display:block}
+.patas-num{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:14px;margin:26px 0}
+.patas-num div{border:2px solid var(--line);border-radius:12px;padding:14px 16px}.patas-num b{display:block;font:800 26px var(--serif);color:var(--ink)}
+@media(max-width:720px){.patas-hero{grid-template-columns:1fr}}

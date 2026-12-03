@@ -101,14 +101,16 @@
 
 {% macro store() -%}
 <section class="store">
-  {% set loja_link = cfg.store.url or url('colecao') %}
+  {% set loja_link = url('colecao/patas-que-transformam') if PATAS else (cfg.store.url or url('colecao')) %}
   <a class="store-art" href="{{ loja_link }}"{% if cfg.store.url %} target="_blank" rel="noopener"{% endif %} aria-label="Ver as camisetas da coleção" tabindex="-1">
     <svg viewBox="0 0 300 260"><path d="M70 30 L115 15 Q150 40 185 15 L230 30 L285 85 L245 120 L225 100 L225 245 L75 245 L75 100 L55 120 L15 85 Z" fill="#fff" stroke="#0E3B43" stroke-width="5" stroke-linejoin="round"/><path d="M115 15 Q150 40 185 15" fill="none" stroke="#0E3B43" stroke-width="5"/><g transform="translate(150 150) scale(.9)" fill="#F2557A"><ellipse cx="0" cy="18" rx="24" ry="19"/><circle cx="-26" cy="-8" r="10"/><circle cx="-9" cy="-24" r="10"/><circle cx="10" cy="-24" r="10"/><circle cx="27" cy="-8" r="10"/></g></svg>
   </a>
   <div>
     <h3>Coleção 01 · Amor que Transforma</h3>
-    <p>Camisetas do Patas que Transformam: “Você veste uma ideia. E ajuda a transformar uma vida.” A cada peça solidária, R$ {{ cfg.store.donation_per_item }} vão para ações de apoio animal, com prestação de contas pública.</p>
-    {% if cfg.store.url %}<a class="btn btn-pink" href="{{ cfg.store.url }}" target="_blank" rel="noopener">Ver a coleção na loja</a>
+    <p>Camisetas do Patas que Transformam: “Você veste uma ideia. E ajuda a transformar uma vida.” {% if PATAS %}{% set ds = PATAS | map(attribute="doacao") | select | list %}A cada peça, uma parte fixa de {{ brl(ds | min) }} a {{ brl(ds | max) }} vai para ações de apoio animal{% else %}A cada peça solidária, R$ {{ cfg.store.donation_per_item }} vão para ações de apoio animal{% endif %}, com prestação de contas pública.</p>
+    {% if PATAS %}<p>Edição premium numerada: 100 peças por modelo, malha pesada, bordado em 2 cores e caixa de presente.</p>
+    <a class="btn btn-pink" href="{{ loja_link }}">Conhecer a coleção premium</a>
+    {% elif cfg.store.url %}<a class="btn btn-pink" href="{{ cfg.store.url }}" target="_blank" rel="noopener">Ver a coleção na loja</a>
     {% else %}<p class="soon">A Coleção 01 solidária está em produção. Enquanto isso, a Coleção Pet Lover já está em pré-venda.</p>
     <a class="btn btn-pink" href="{{ loja_link }}">Ver as camisetas à venda</a>{% endif %}
   </div>
@@ -186,10 +188,10 @@
 <article class="pcard">
   <a class="pc-img" href="{{ url(pr.path) }}" data-item="{{ pr.id }}" data-lista="{{ lista }}">
     {% if pr.capa %}<img src="{{ url(pr.capa) }}" alt="{{ pr.nome }}, cor {{ pr.cores[0].nome }}" width="800" height="1000" loading="lazy" decoding="async">{% else %}<span class="pc-ph">{{ pr.tipo_nome }}</span>{% endif %}
-    <span class="pc-badge">Original</span>{% if not pr.aprovado %}<span class="pc-prop">Proposta</span>{% endif %}
+    <span class="pc-badge{{ " pc-premium" if pr.premium }}">{{ "Premium" if pr.premium else "Original" }}</span>{% if not pr.aprovado %}<span class="pc-prop">Proposta</span>{% endif %}
   </a>
   <div class="pc-body">
-    <p class="pc-tipo">{{ pr.tipo_nome }} · Pet Lover</p>
+    <p class="pc-tipo">{{ pr.tipo_nome }} · {{ "Patas que Transformam" if pr.premium else "Pet Lover" }}</p>
     <h3><a href="{{ url(pr.path) }}">{{ pr.nome }}</a></h3>
     <p class="pc-cores" aria-label="Cores">{% for c in pr.cores %}<span style="--sw:{{ c.hex }}" title="{{ c.nome }}"></span>{% endfor %}<em>{{ pr.tamanhos | join(" · ") }}</em></p>
     {% if pr.preco %}<p class="pc-preco">{{ brl(pr.preco) }}</p>{% endif %}

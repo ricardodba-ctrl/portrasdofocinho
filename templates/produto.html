@@ -6,7 +6,7 @@
 {% endif %}{% endblock %}
 {% block main %}
 <section class="band pdp" data-produto="{{ pr.id }}" data-nome="{{ pr.nome }}" data-preco="{{ pr.preco }}" data-tipo="{{ pr.tipo_nome }}" data-prazo="{{ pr.prazo_dias }}">
-  {{ m.crumbs([("Início", url('')), ("Nossa coleção", url('colecao')), (pr.nome, None)]) }}
+  {{ m.crumbs([("Início", url('')), (("Patas que Transformam", url('colecao/patas-que-transformam')) if pr.premium else ("Nossa coleção", url('colecao'))), (pr.nome, None)]) }}
   {% if not pr.aprovado %}<div class="aviso-prop"><b>Proposta para aprovação.</b> Arte e mockup ainda não aprovados: esta página só existe na prévia interna e a compra está desligada.</div>{% endif %}
   <div class="pdp-in">
     <div class="pdp-gal">
@@ -15,10 +15,14 @@
       </div>{% endfor %}
     </div>
     <div class="pdp-info">
-      <p class="pc-tipo">{{ pr.tipo_nome }} · Coleção Pet Lover · <span class="pc-badge-inline">Original</span></p>
+      <p class="pc-tipo">{{ pr.tipo_nome }} · {{ pr.colecao_nome }} · <span class="pc-badge-inline{{ " premium" if pr.premium }}">{{ "Premium" if pr.premium else "Original" }}</span></p>
       <h1>{{ pr.nome }}</h1>
       <p class="pdp-preco">{{ brl(pr.preco) }}</p>
       <p class="pdp-conceito">{{ pr.conceito }}</p>
+      {% if pr.premium %}<div class="pdp-premium">
+        <p><b>Edição numerada:</b> {{ pr.edicao or 100 }} peças deste modelo, cada uma com o número bordado na etiqueta interna e cartão numerado na caixa de presente.</p>
+        {% if pr.doacao %}<p><b>{{ brl(pr.doacao) }} desta peça vão para ações de apoio animal</b> do Patas que Transformam, com prestação de contas pública. <a href="{{ url('patas-que-transformam') }}">Conheça o projeto</a>.</p>{% endif %}
+      </div>{% endif %}
       <form class="pdp-form" novalidate>
         <fieldset><legend>Cor: <b data-cor-nome>{{ pr.cores[0].nome }}</b></legend>
           <div class="sw-row">{% for c in pr.cores %}<label class="sw" style="--sw:{{ c.hex }}"><input type="radio" name="cor" value="{{ c.id }}" data-nome="{{ c.nome }}" {{ 'checked' if loop.first }}><span class="sr">{{ c.nome }}</span></label>{% endfor %}</div></fieldset>
@@ -43,11 +47,11 @@
         <p class="form-msg" role="status" aria-live="polite"></p>
       </form>
       <details open><summary>Descrição</summary><p>{{ pr.descricao }}</p></details>
-      <details><summary>Técnica e material</summary><p>{{ pr.tecnica }}</p><p>{% if pr.tipo == "camiseta" %}Algodão penteado 30/1, entre 180 e 200 g/m², modelagem regular fit unissex, gola com ribana e reforço ombro a ombro.{% elif pr.tipo == "moletom" %}Moletom com capuz e bolso canguru, flanelado por dentro, punhos e barra em ribana.{% else %}Boné dad hat de 6 gomos em sarja de algodão, aba curva e fecho de metal regulável.{% endif %} Especificação final confirmada com a peça-piloto do fornecedor.</p></details>
+      <details><summary>Técnica e material</summary><p>{{ pr.tecnica }}</p><p>{% if pr.premium %}{% if pr.tipo == "camiseta" %}Malha pesada de algodão penteado, 240 g/m², toque amaciado, modelagem boxy unissex, gola reforçada com ribana.{% elif pr.tipo == "moletom" %}Moletom canguru 420 g/m², capuz forrado, flanelado por dentro, punhos e barra em ribana.{% else %}Boné de 6 gomos em veludo cotelê, aba curva e fecho de metal regulável.{% endif %}{% elif pr.tipo == "camiseta" %}Algodão penteado 30/1, entre 180 e 200 g/m², modelagem regular fit unissex, gola com ribana e reforço ombro a ombro.{% elif pr.tipo == "moletom" %}Moletom com capuz e bolso canguru, flanelado por dentro, punhos e barra em ribana.{% else %}Boné dad hat de 6 gomos em sarja de algodão, aba curva e fecho de metal regulável.{% endif %} Especificação final confirmada com a peça-piloto do fornecedor.</p></details>
       <details><summary>Entrega, trocas e reembolso</summary><p>Frete calculado no carrinho. Trocas de tamanho em até 30 dias após o recebimento e direito de arrependimento de 7 dias (CDC, art. 49). <a href="{{ url('trocas-e-devolucoes') }}">Política completa</a>.</p></details>
     </div>
   </div>
 </section>
-{% set outros = COLECAO | rejectattr("id", "equalto", pr.id) | list %}
+{% set outros = (PATAS if pr.premium else COLECAO) | rejectattr("id", "equalto", pr.id) | list %}
 {% if outros %}<section class="band band-tint"><div class="sec-head"><h2>Combina com</h2></div>{{ m.vitrine_colecao(outros[:4]) }}</section>{% endif %}
 {% endblock %}

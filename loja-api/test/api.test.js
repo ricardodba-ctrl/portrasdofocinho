@@ -62,11 +62,11 @@ before(() => {
 });
 
 // ------------------------------------------------------------ catálogo e segurança básica
-test("catálogo: 11 modelos fora de venda, 97 variações e 21 afiliados com links preservados", async () => {
+test("catálogo: 15 modelos (11 Pet Lover + 4 Patas que Transformam) fora de venda, 129 variações e 21 afiliados com links preservados", async () => {
   const { status, body } = await j(await req("GET", "/api/catalogo"));
   assert.equal(status, 200);
-  assert.equal(body.produtos.length, 11);
-  assert.equal(body.produtos.reduce((s, p) => s + p.variantes.length, 0), 97);
+  assert.equal(body.produtos.length, 15);
+  assert.equal(body.produtos.reduce((s, p) => s + p.variantes.length, 0), 129);
   assert.ok(body.produtos.every(p => !p.a_venda && p.variantes.every(v => v.disp === "indisponivel")));
   assert.equal(body.afiliados.length, 21);
   assert.ok(body.afiliados.every(a => /^https:\/\/meli\.la\/\w+$/.test(a.link)));
