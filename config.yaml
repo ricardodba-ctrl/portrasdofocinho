@@ -56,4 +56,4 @@ store:
   donation_per_item: 20       # R$ por camiseta da coleção premium Patas que Transformam (moletom 35, boné 15: data/pricing.yaml)
   campaign_name: "Primeira Missão: 100 camisetas, um propósito"
   campaign_goal: 100
-  campaign_sold: 0            # atualizar manualmente ou via integração
+  campaign_sold: 0            # valor de reserva: o site lê o número real em /api/campanha (camisetas Patas pagas)

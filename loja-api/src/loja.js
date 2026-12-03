@@ -67,6 +67,19 @@ export async function catalogo(env, db) {
   };
 }
 
+// Contador público da campanha Patas que Transformam: só pedidos com pagamento confirmado contam
+// (pago, em produção, enviado, entregue). Cancelados, reembolsados e não pagos ficam de fora.
+export const STATUS_VENDIDO = ["pago", "em_producao", "enviado", "entregue"];
+export async function campanha(db) {
+  const r = await db.prepare(
+    `SELECT COALESCE(SUM(CASE WHEN i.produto_id LIKE 'cam-patas-%' THEN i.qtd ELSE 0 END), 0) AS camisetas,
+            COALESCE(SUM(i.qtd), 0) AS pecas
+       FROM pedido_itens i JOIN pedidos p ON p.id = i.pedido_id
+      WHERE i.produto_id LIKE '%-patas-%' AND p.status IN (${STATUS_VENDIDO.map(() => "?").join(", ")})`
+  ).bind(...STATUS_VENDIDO).first();
+  return { ok: true, camisetas: Number(r.camisetas), pecas: Number(r.pecas), gerado_em: agoraISO() };
+}
+
 function calcFrete(cfg, subtotal) {
   const gratis = Number(cfg.frete_gratis_acima || 0);
   if (gratis > 0 && subtotal >= gratis) return 0;
