@@ -18,7 +18,7 @@ SITE_URL = "https://portrasdofocinho.com"
 SITE_ORIGINS = "https://portrasdofocinho.com"
 API_URL = "https://ptf-loja.ptf-loja-api.workers.dev"
 MP_AMBIENTE = "producao"                                  # producao desde 03/12/2026 (teste: "teste")
-EMAIL_REMETENTE = ""                                       # PENDENTE: ex. loja@portrasdofocinho.com (verificado no Brevo)
+EMAIL_REMETENTE = "loja@portrasdofocinho.com"                # remetente no Brevo (dominio autenticado)
 EMAIL_RESPOSTA = "contato@portrasdofocinho.com"
 GITHUB_REPO = "ricardodba-ctrl/portrasdofocinho"
 

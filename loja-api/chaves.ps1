@@ -1,9 +1,10 @@
 ﻿# Cadastra as chaves secretas da API da loja (Cloudflare Worker "ptf-loja").
 #   powershell -ExecutionPolicy Bypass -File .\chaves.ps1             (credenciais de TESTE)
 #   powershell -ExecutionPolicy Bypass -File .\chaves.ps1 -Producao   (troca pelo token de PRODUCAO)
+#   powershell -ExecutionPolicy Bypass -File .\chaves.ps1 -Brevo      (so a chave de API do Brevo)
 # Pede só o que é seu: senha do painel, chaves do Mercado Pago e do Brevo. Nada aparece na tela
 # e nada é gravado em arquivo do projeto. Enter em branco = manter como está.
-param([switch]$Producao)
+param([switch]$Producao, [switch]$Brevo)
 $ErrorActionPreference = "Continue"
 $env:NODE_OPTIONS = "--use-system-ca"
 Set-Location $PSScriptRoot
@@ -29,6 +30,12 @@ if ($Producao) {
   if ($tk) { $seg.MP_ACCESS_TOKEN = $tk }
   $wh = LerOculto "Assinatura secreta do webhook de PRODUCAO (Enter = manter a atual)"
   if ($wh) { $seg.MP_WEBHOOK_SECRET = $wh }
+} elseif ($Brevo) {
+  Write-Host ""
+  Write-Host "BREVO - copie a chave de API (xkeysib-...) que aparece no navegador." -ForegroundColor Cyan
+  $bv = LerOculto "Cole a chave de API do Brevo"
+  if ($bv -and $bv -notmatch "^xkeysib-") { Write-Host "   Isso nao parece uma chave de API do Brevo (xkeysib-...). Nada foi salvo." -ForegroundColor Red; Log "chave brevo recusada (formato)"; exit 1 }
+  if ($bv) { $seg.BREVO_API_KEY = $bv }
 } else {
 Write-Host ""
 Write-Host "1) SENHA DO PAINEL $api/gestao" -ForegroundColor Cyan
