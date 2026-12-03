@@ -1,6 +1,7 @@
 # Coleção PET LOVER — POR TRÁS DO FOCINHO (produtos próprios)
-# Status: PROPOSTA. Nenhum modelo está aprovado pelo dono e nenhum arquivo é final de produção.
+# Status: 11 modelos APROVADOS pelo dono em 03/12/2026 (quadro docs/colecao-aprovacao.html).
 # aprovado: false  -> o modelo só aparece na prévia (build.py --preview), nunca no site no ar.
+# Venda real só depois de ativar o modelo e abrir a pré-venda no painel /gestao.
 # Imagens seguem a convenção static/colecao/<id>/mockup-<cor>-frente.svg | -costas.svg (boné: -lateral.svg)
 #   e a arte vetorial em static/colecao/<id>/arte-<lado>-<malha>.svg (malha = clara | escura).
 # Preços: calculados por tools/precificacao.py a partir de data/pricing.yaml (custos), não por concorrentes.
@@ -20,6 +21,7 @@ colors:
 items:
   # ---------------------------------------------------------------- camisetas
   - id: cam-focinho
+    aprovado: true
     tipo: camiseta
     nome: "Camiseta Focinho"
     conceito: "O símbolo da marca, pequeno, onde fica o coração. Quem vê de frente enxerga uma camiseta boa; quem vive com pet entende o detalhe."
@@ -29,6 +31,7 @@ items:
     cores: [off-white, preto, areia]
     destaque: true
   - id: cam-orelhas
+    aprovado: true
     tipo: camiseta
     nome: "Camiseta Orelhas"
     conceito: "Uma orelha de cão e uma de gato desenhadas num traço só. Os dois mundos da casa numa linha contínua."
@@ -38,6 +41,7 @@ items:
     cores: [preto, off-white]
     destaque: true
   - id: cam-chegar-em-casa
+    aprovado: true
     tipo: camiseta
     nome: "Camiseta Chegar em Casa"
     conceito: "A porta entreaberta e o focinho esperando do outro lado: o melhor momento do dia, contado nas costas."
@@ -47,6 +51,7 @@ items:
     cores: [off-white, areia]
     destaque: true
   - id: cam-quem-tem-entende
+    aprovado: true
     tipo: camiseta
     nome: "Camiseta Quem tem, entende."
     conceito: "A frase que todo tutor já disse. Tipografia editorial, sem patinha e sem coração, com o focinho no lugar do ponto final."
@@ -55,6 +60,7 @@ items:
     lados: [frente]
     cores: [areia, preto]
   - id: cam-linguagem-do-afeto
+    aprovado: true
     tipo: camiseta
     nome: "Camiseta Linguagem do Afeto"
     conceito: "Seis gestos que cães e gatos usam para dizer que confiam em você, desenhados como um pequeno dicionário nas costas."
@@ -65,6 +71,7 @@ items:
 
   # ---------------------------------------------------------------- moletons
   - id: mol-pet-lover
+    aprovado: true
     tipo: moletom
     nome: "Moletom Pet Lover"
     conceito: "O nome da coleção em serifa itálica, bordado como assinatura de ateliê. Pet lover, dito sem fofura."
@@ -74,6 +81,7 @@ items:
     cores: [preto, areia, oliva]
     destaque: true
   - id: mol-orelhas
+    aprovado: true
     tipo: moletom
     nome: "Moletom Orelhas"
     conceito: "O símbolo das orelhas pequeno na frente e grande nas costas, como um selo da casa."
@@ -82,6 +90,7 @@ items:
     lados: [frente, costas]
     cores: [chumbo, off-white]
   - id: mol-lar
+    aprovado: true
     tipo: moletom
     nome: "Moletom Lar"
     conceito: "Lar é onde o focinho está. A frase nas costas, o símbolo na frente."
@@ -92,6 +101,7 @@ items:
 
   # ---------------------------------------------------------------- bonés
   - id: bone-focinho
+    aprovado: true
     tipo: bone
     nome: "Boné Focinho"
     conceito: "O focinho da marca, bordado na frente de um boné de aba curva. O acessório mais simples da coleção."
@@ -102,6 +112,7 @@ items:
     tamanhos: [Único]
     destaque: true
   - id: bone-pet-lover
+    aprovado: true
     tipo: bone
     nome: "Boné Pet Lover"
     conceito: "PET LOVER em caixa alta, espaçado, com o focinho pequeno na lateral."
@@ -111,6 +122,7 @@ items:
     cores: [off-white, preto]
     tamanhos: [Único]
   - id: bone-orelhas
+    aprovado: true
     tipo: bone
     nome: "Boné Orelhas"
     conceito: "As orelhas de cão e gato num traço só, na frente do boné."

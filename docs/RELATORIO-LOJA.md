@@ -133,3 +133,10 @@ O deploy do GitHub Actions agora roda os testes da API e a verificação do site
 ## 9. O que está pronto para vender
 
 **Hoje, nada está à venda, de propósito.** O fluxo de compra está pronto e testado com simulador. Para vender de verdade faltam, nesta ordem: aprovação das artes e dos preços (itens 1 e 2), API publicada com credenciais de teste (3 a 5), um teste real no sandbox (PIX, cartão, recusa, reembolso), CNPJ (6) e então a troca para as credenciais de produção. Os achadinhos de afiliados já estão prontos para ir ao ar com o merge desta branch.
+
+
+## Atualização de 03/12/2026 (tarde)
+
+- ✅ Os 11 modelos da coleção Pet Lover foram **aprovados pelo dono** e publicados no site com os preços de margem de 100%. As compras continuam desligadas (“Loja em configuração”) até a API, as credenciais do Mercado Pago e a ativação no painel.
+- ✅ CNPJ 10.267.842/0001-68 no rodapé. ⏳ Falta a razão social.
+- ⏳ Os 4 pontos de produção do quadro de aprovação seguem as recomendações do quadro (aprovação geral do dono); confirmar com o fornecedor na cotação.
