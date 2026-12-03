@@ -16,8 +16,31 @@ AF = yaml.safe_load((ROOT / "data/products.yaml").read_text(encoding="utf-8"))["
 q = lambda s: "NULL" if s is None else "'" + str(s).replace("'", "''") + "'"
 cent = lambda v: int(round(v * 100))
 
+def produto_sql(ordem, it):
+    pr, linhas = PR[it["id"]], []
+    linhas.append(
+        "INSERT INTO produtos (id, tipo, nome, descricao, preco, custo, prevenda, prazo_dias, aprovado, ativo, destaque, ordem) VALUES "
+        f"({q(it['id'])}, {q(it['tipo'])}, {q(it['nome'])}, {q(it['descricao'])}, {cent(pr['preco'])}, {cent(pr['custo'])}, 1, "
+        f"{C['defaults']['prazo_dias']}, {1 if it.get('aprovado') else 0}, 0, {1 if it.get('destaque') else 0}, {ordem}) "
+        "ON CONFLICT (id) DO UPDATE SET nome = excluded.nome, descricao = excluded.descricao, aprovado = excluded.aprovado;")
+    for cor in it["cores"]:
+        for tam in it.get("tamanhos", C["defaults"]["tamanhos_adulto"]):
+            sku = unicodedata.normalize("NFKD", f"{it['id']}-{cor}-{tam}".lower()).encode("ascii", "ignore").decode()
+            linhas.append(f"INSERT INTO variantes (sku, produto_id, cor, tamanho) VALUES ({q(sku)}, {q(it['id'])}, {q(C['colors'][cor]['nome'])}, {q(tam)}) ON CONFLICT (sku) DO NOTHING;")
+    return linhas
+
+
+# Coleção premium Patas que Transformam: migração própria (0003), porque a 0002 já foi aplicada no banco.
+patas = ["-- Gerado por tools/gerar_seed.py — coleção premium Patas que Transformam. Entra FORA de venda (ativo = 0) e sem aprovação.", ""]
+for ordem, it in enumerate(C["items"]):
+    if it.get("colecao") == "patas":
+        patas += produto_sql(ordem, it)
+(ROOT / "loja-api/migrations/0003_colecao_patas.sql").write_text("\n".join(patas) + "\n", encoding="utf-8")
+
 out = ["-- Gerado por tools/gerar_seed.py — catálogo inicial. Modelos entram FORA de venda (ativo = 0); aprovado vem de data/collection.yaml.", ""]
 for ordem, it in enumerate(C["items"]):
+    if it.get("colecao") == "patas":
+        continue
     pr = PR[it["id"]]
     out.append(
         "INSERT INTO produtos (id, tipo, nome, descricao, preco, custo, prevenda, prazo_dias, aprovado, ativo, destaque, ordem) VALUES "
