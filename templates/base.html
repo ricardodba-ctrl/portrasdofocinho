@@ -87,7 +87,7 @@ try{if(localStorage.getItem('ptf-consent')==='all'){gtag('consent','update',{ad_
       <li><a href="{{ url('politica-de-privacidade') }}">Privacidade</a></li><li><a href="{{ url('politica-de-cookies') }}">Cookies</a></li>
       <li><a href="{{ url('termos-de-uso') }}">Termos de uso</a></li><li><button type="button" class="linkish" data-cookie-open>Preferências de cookies</button></li></ul></div>
   </div>
-  <p class="foot-legal">© {{ year }} {{ cfg.site.name }}.{% if cfg.store.razao_social %} {{ cfg.store.razao_social }}{% if cfg.store.cnpj %} · CNPJ {{ cfg.store.cnpj }}{% endif %} · {{ cfg.site.email }}.{% endif %} O conteúdo deste site é informativo e não substitui a consulta com um médico-veterinário.</p>
+  <p class="foot-legal">© {{ year }} {{ cfg.site.name }}.{% if cfg.store.razao_social or cfg.store.cnpj %}{% if cfg.store.razao_social %} {{ cfg.store.razao_social }} ·{% endif %}{% if cfg.store.cnpj %} CNPJ {{ cfg.store.cnpj }} ·{% endif %} {{ cfg.site.email }}.{% endif %} O conteúdo deste site é informativo e não substitui a consulta com um médico-veterinário.</p>
 </footer>
 
 <div class="search" id="search" role="dialog" aria-modal="true" aria-label="Buscar no site" hidden>

@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Gera loja-api/migrations/0002_catalogo.sql a partir de:
-  data/collection.yaml + data/collection-precos.yaml  -> produtos e variantes (todos com aprovado = 0, ativo = 0)
+  data/collection.yaml + data/collection-precos.yaml  -> produtos e variantes (aprovado conforme data/collection.yaml; ativo = 0)
   data/products.yaml                                  -> afiliados (links copiados exatamente como estão)
 Rode de novo sempre que o catálogo mudar; os INSERTs usam ON CONFLICT para não apagar dados do painel.
 """
@@ -16,14 +16,14 @@ AF = yaml.safe_load((ROOT / "data/products.yaml").read_text(encoding="utf-8"))["
 q = lambda s: "NULL" if s is None else "'" + str(s).replace("'", "''") + "'"
 cent = lambda v: int(round(v * 100))
 
-out = ["-- Gerado por tools/gerar_seed.py — catálogo inicial. Modelos entram NÃO aprovados e FORA de venda.", ""]
+out = ["-- Gerado por tools/gerar_seed.py — catálogo inicial. Modelos entram FORA de venda (ativo = 0); aprovado vem de data/collection.yaml.", ""]
 for ordem, it in enumerate(C["items"]):
     pr = PR[it["id"]]
     out.append(
         "INSERT INTO produtos (id, tipo, nome, descricao, preco, custo, prevenda, prazo_dias, aprovado, ativo, destaque, ordem) VALUES "
         f"({q(it['id'])}, {q(it['tipo'])}, {q(it['nome'])}, {q(it['descricao'])}, {cent(pr['preco'])}, {cent(pr['custo'])}, 1, "
-        f"{C['defaults']['prazo_dias']}, 0, 0, {1 if it.get('destaque') else 0}, {ordem}) "
-        "ON CONFLICT (id) DO UPDATE SET nome = excluded.nome, descricao = excluded.descricao;")
+        f"{C['defaults']['prazo_dias']}, {1 if it.get('aprovado') else 0}, 0, {1 if it.get('destaque') else 0}, {ordem}) "
+        "ON CONFLICT (id) DO UPDATE SET nome = excluded.nome, descricao = excluded.descricao, aprovado = excluded.aprovado;")
     for cor in it["cores"]:
         for tam in it.get("tamanhos", C["defaults"]["tamanhos_adulto"]):
             sku = unicodedata.normalize("NFKD", f"{it['id']}-{cor}-{tam}".lower()).encode("ascii", "ignore").decode()

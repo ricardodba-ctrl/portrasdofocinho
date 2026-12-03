@@ -47,7 +47,7 @@ store:
   # mostram "loja em configuração" e nada é cobrado. Ex.: https://ptf-loja.SEU-SUBDOMINIO.workers.dev
   api_url: ""
   whatsapp: ""        # PENDENTE: número com DDI e DDD, só dígitos (ex.: 5511999999999)
-  cnpj: ""            # PENDENTE: CNPJ e razão social exibidos no rodapé (exigência do CDC/Decreto 7.962 para venda online)
+  cnpj: "10.267.842/0001-68"   # CNPJ informado pelo dono (03/12/2026). PENDENTE: razão social. Ambos aparecem no rodapé (exigência do CDC/Decreto 7.962 para venda online)
   razao_social: ""
   # Vazio = o site mostra "lista de espera" no lugar do botão da loja (Coleção 01 solidária na Nuvemshop).
   # Loja Nuvemshop (ainda com produtos de exemplo em 02/12/2026): https://patasemfoco.lojavirtualnuvem.com.br

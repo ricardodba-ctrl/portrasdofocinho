@@ -103,6 +103,7 @@ test("painel: exige login, bloqueia força bruta e CSRF", async () => {
 });
 
 test("produto sem arte aprovada não pode ser ativado nem vendido", async () => {
+  assert.equal((await adm("PUT", "produtos/cam-focinho", { aprovado: false })).status, 200);
   assert.equal((await adm("PUT", "produtos/cam-focinho", { ativo: true })).status, 409);
   const r = await j(await req("POST", "/api/checkout", novoCheckout([{ sku: "cam-focinho-preto-m", qtd: 1 }])));
   assert.equal(r.status, 409);
