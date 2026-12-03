@@ -1,6 +1,6 @@
 // API da loja Por Trás do Focinho — Cloudflare Worker + D1.
 import { json, erro, limpa } from "./util.js";
-import { catalogo, checkout, webhookMercadoPago, verPedido, cancelarPedido, entrarNaFila, metrica, expirarPendentes, reenviarLink } from "./loja.js";
+import { catalogo, campanha, checkout, webhookMercadoPago, verPedido, cancelarPedido, entrarNaFila, metrica, expirarPendentes, reenviarLink } from "./loja.js";
 import { autenticado, login, logout, rotaAdmin, integracoes } from "./admin.js";
 import { paginaGestao } from "./gestao.js";
 
@@ -35,6 +35,7 @@ async function rotear(req, env) {
   const r = partes[1];
   if (r === "saude") return json({ ok: true, integracoes: Object.fromEntries(Object.entries(integracoes(env)).map(([k, v]) => [k, !/^falta|desligad/.test(v)])) });
   if (r === "catalogo" && m === "GET") return json(await catalogo(env, db), 200, { "cache-control": "public, max-age=60" });
+  if (r === "campanha" && m === "GET") return json(await campanha(db), 200, { "cache-control": "public, max-age=60" });
   if (r === "checkout" && m === "POST") return checkout(env, db, await req.json().catch(() => ({})));
   if (r === "webhooks" && partes[2] === "mercadopago" && m === "POST") return webhookMercadoPago(env, db, req);
   if (r === "pedidos" && partes[2] === "reenviar" && m === "POST") return reenviarLink(env, db, await req.json().catch(() => ({})));

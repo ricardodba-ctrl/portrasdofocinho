@@ -71,6 +71,21 @@
     } catch (err) { msg.textContent = "Não conseguimos enviar agora. Verifique sua conexão e tente de novo."; }
   }));
 
+  /* contador da campanha: número real de camisetas pagas, direto da loja (o valor do build fica se a API não responder) */
+  const camps = $$("[data-campanha]");
+  if (camps.length && P.api) {
+    fetch(P.api.replace(/\/$/, "") + "/api/campanha").then(r => r.ok ? r.json() : null).then(d => {
+      if (!d || !d.ok || !Number.isFinite(d.camisetas)) return;
+      camps.forEach(c => {
+        const meta = Number(c.dataset.meta) || 100, n = d.camisetas;
+        const m = $(".meter", c), bar = $(".meter span", c), txt = $(".meter-n", c);
+        if (m) m.setAttribute("aria-valuenow", n);
+        if (bar) bar.style.width = Math.max(1.5, Math.min(100, n * 100 / meta)) + "%";
+        if (txt) txt.textContent = n;
+      });
+    }).catch(() => {});
+  }
+
   /* cliques em afiliados e compartilhamento -> GA4 */
   document.addEventListener("click", e => {
     const a = e.target.closest("[data-aff]");

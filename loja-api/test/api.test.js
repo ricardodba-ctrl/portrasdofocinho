@@ -359,3 +359,24 @@ test("preferência leva CPF, telefone e endereço do comprador (Mercado Pago nã
     phone: { area_code: "11", number: "987654321" }, address: { zip_code: "09750000", street_name: "Rua A", street_number: "10" } });
   assert.deepEqual(dadosDoComprador({ nome: "Ana", email: "a@ex.com" }), { name: "Ana", surname: "", email: "a@ex.com" });
 });
+
+test("contador da campanha: só camisetas Patas com pagamento confirmado", async () => {
+  const antes = (await j(await req("GET", "/api/campanha"))).body;
+  assert.equal(antes.ok, true);
+  const novo = async (status, itens) => {
+    const c = "PTF-CMP" + Math.random().toString(36).slice(2, 8).toUpperCase();
+    const { meta } = await db.prepare(`INSERT INTO pedidos (codigo, token, idem_key, status, modalidade, nome, email, subtotal, frete, total, aceite_termos_em)
+      VALUES (?, 't', ?, ?, 'prevenda', 'Teste', 't@example.com', 0, 0, 0, datetime('now'))`).bind(c, c, status).run();
+    for (const [produto, qtd] of itens) await db.prepare(`INSERT INTO pedido_itens (pedido_id, sku, produto_id, nome, cor, tamanho, qtd, preco_unit)
+      VALUES (?, ?, ?, 'x', 'x', 'M', ?, 100)`).bind(meta.last_row_id, produto + "-x-m", produto, qtd).run();
+  };
+  await novo("pago", [["cam-patas-horizonte", 2], ["mol-patas-transformam", 1], ["cam-focinho", 5]]);
+  await novo("entregue", [["cam-patas-recomeco", 1]]);
+  await novo("aguardando_pagamento", [["cam-patas-horizonte", 3]]);
+  await novo("reembolsado", [["cam-patas-recomeco", 4]]);
+  const r = await j(await req("GET", "/api/campanha"));
+  assert.equal(r.status, 200);
+  assert.equal(r.body.camisetas - antes.camisetas, 3, "2 + 1 camisetas Patas pagas; Pet Lover, não pagas e reembolsadas ficam de fora");
+  assert.equal(r.body.pecas - antes.pecas, 4, "inclui o moletom Patas");
+  assert.match(r.headers.get("cache-control"), /max-age=60/);
+});
