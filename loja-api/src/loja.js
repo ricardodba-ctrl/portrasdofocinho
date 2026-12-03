@@ -175,7 +175,13 @@ export async function webhookMercadoPago(env, db, req) {
 
 // Fonte da verdade: consulta o pagamento na API do Mercado Pago (o corpo do webhook não é confiável).
 export async function processarPagamento(env, db, paymentId) {
-  const pg = await buscarPagamento(env, paymentId);
+  let pg;
+  try { pg = await buscarPagamento(env, paymentId); }
+  catch (e) {
+    // Pagamento inexistente (ex.: "Simular notificação" do painel do MP): responde 200 para não gerar reenvios.
+    if (e.status === 404) return json({ ok: true, ignorado: true, motivo: "pagamento não encontrado no Mercado Pago" });
+    throw e;
+  }
   const codigo = pg.external_reference;
   const pedido = codigo && await db.prepare("SELECT * FROM pedidos WHERE codigo = ?").bind(codigo).first();
   const valor = Math.round(Number(pg.transaction_amount) * 100);

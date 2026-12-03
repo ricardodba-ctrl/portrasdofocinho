@@ -341,3 +341,12 @@ test("minha conta: reenvio do link não revela se o pedido existe", async () => 
   assert.equal(mp.emails.length, n + 1, "só o e-mail certo recebe");
   assert.match(mp.emails.at(-1).htmlContent, new RegExp(pedidoA.token));
 });
+
+test("webhook de pagamento inexistente (simulação do painel do MP) é ignorado com 200", async () => {
+  const id = "999999999", ts = Date.now(), reqId = "req-sim";
+  const v1 = (await import("node:crypto")).createHmac("sha256", env.MP_WEBHOOK_SECRET).update(`id:${id};request-id:${reqId};ts:${ts};`).digest("hex");
+  const r = await worker.fetch(new Request(`${API}/api/webhooks/mercadopago?data.id=${id}&type=payment`, { method: "POST",
+    headers: { "content-type": "application/json", "x-signature": `ts=${ts},v1=${v1}`, "x-request-id": reqId }, body: JSON.stringify({ type: "payment", data: { id } }) }), env);
+  assert.equal(r.status, 200);
+  assert.equal((await r.json()).ignorado, true);
+});
