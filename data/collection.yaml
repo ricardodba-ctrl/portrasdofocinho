@@ -1,0 +1,121 @@
+# Coleção PET LOVER — POR TRÁS DO FOCINHO (produtos próprios)
+# Status: PROPOSTA. Nenhum modelo está aprovado pelo dono e nenhum arquivo é final de produção.
+# aprovado: false  -> o modelo só aparece na prévia (build.py --preview), nunca no site no ar.
+# Imagens seguem a convenção static/colecao/<id>/mockup-<cor>-frente.svg | -costas.svg (boné: -lateral.svg)
+#   e a arte vetorial em static/colecao/<id>/arte-<lado>-<malha>.svg (malha = clara | escura).
+# Preços: calculados por tools/precificacao.py a partir de data/pricing.yaml (custos), não por concorrentes.
+# Estoque e disponibilidade reais ficam no banco da loja (painel /gestao). Aqui fica só o catálogo.
+
+defaults:
+  prazo_dias: 30          # prazo máximo estimado do 1º lote de pré-venda, contado da confirmação do pagamento
+  tamanhos_adulto: [P, M, G, GG, XG]
+
+colors:
+  preto:     {nome: Preto,     hex: "#1E1E1E", malha: escura}
+  off-white: {nome: Off-white, hex: "#F1ECE2", malha: clara}
+  areia:     {nome: Areia,     hex: "#D8C6A5", malha: clara}
+  oliva:     {nome: Oliva,     hex: "#565A3B", malha: escura}
+  chumbo:    {nome: Chumbo,    hex: "#46484C", malha: escura}
+
+items:
+  # ---------------------------------------------------------------- camisetas
+  - id: cam-focinho
+    tipo: camiseta
+    nome: "Camiseta Focinho"
+    conceito: "O símbolo da marca, pequeno, onde fica o coração. Quem vê de frente enxerga uma camiseta boa; quem vive com pet entende o detalhe."
+    descricao: "Camiseta regular fit premium em algodão penteado, com o focinho da marca bordado em uma cor no peito esquerdo e a assinatura Pet Lover discreta nas costas, abaixo da gola."
+    tecnica: "Frente: bordado 1 cor, 6 cm. Costas: silk 1 cor, 8 cm de largura."
+    lados: [frente, costas]
+    cores: [off-white, preto, areia]
+    destaque: true
+  - id: cam-orelhas
+    tipo: camiseta
+    nome: "Camiseta Orelhas"
+    conceito: "Uma orelha de cão e uma de gato desenhadas num traço só. Os dois mundos da casa numa linha contínua."
+    descricao: "Camiseta regular fit premium em algodão penteado, com o contorno de orelhas de cão e gato bordado em linha única no peito."
+    tecnica: "Frente: bordado de contorno 1 cor, 7 cm."
+    lados: [frente]
+    cores: [preto, off-white]
+    destaque: true
+  - id: cam-chegar-em-casa
+    tipo: camiseta
+    nome: "Camiseta Chegar em Casa"
+    conceito: "A porta entreaberta e o focinho esperando do outro lado: o melhor momento do dia, contado nas costas."
+    descricao: "Camiseta regular fit premium em algodão penteado. Frente com o focinho bordado; costas com a ilustração em traço da porta entreaberta e a frase O melhor momento do dia é chegar em casa."
+    tecnica: "Frente: bordado 1 cor, 5 cm. Costas: silk 1 cor, 26 cm de largura."
+    lados: [frente, costas]
+    cores: [off-white, areia]
+    destaque: true
+  - id: cam-quem-tem-entende
+    tipo: camiseta
+    nome: "Camiseta Quem tem, entende."
+    conceito: "A frase que todo tutor já disse. Tipografia editorial, sem patinha e sem coração, com o focinho no lugar do ponto final."
+    descricao: "Camiseta regular fit premium em algodão penteado com a frase Quem tem, entende. em silk de 1 cor no peito."
+    tecnica: "Frente: silk 1 cor, 24 cm de largura."
+    lados: [frente]
+    cores: [areia, preto]
+  - id: cam-linguagem-do-afeto
+    tipo: camiseta
+    nome: "Camiseta Linguagem do Afeto"
+    conceito: "Seis gestos que cães e gatos usam para dizer que confiam em você, desenhados como um pequeno dicionário nas costas."
+    descricao: "Camiseta regular fit premium em algodão penteado. Frente com a assinatura Pet Lover; costas com seis ícones em traço (piscada lenta, rabo alto, barriga para cima, pata no colo, cabeçada, orelhas relaxadas) e as legendas de cada gesto."
+    tecnica: "Frente: silk 1 cor, 9 cm. Costas: silk 1 cor, 28 cm de largura."
+    lados: [frente, costas]
+    cores: [preto, chumbo]
+
+  # ---------------------------------------------------------------- moletons
+  - id: mol-pet-lover
+    tipo: moletom
+    nome: "Moletom Pet Lover"
+    conceito: "O nome da coleção em serifa itálica, bordado como assinatura de ateliê. Pet lover, dito sem fofura."
+    descricao: "Moletom canguru com capuz, flanelado por dentro, com Pet Lover bordado no peito e Por Trás do Focinho em letras pequenas logo abaixo."
+    tecnica: "Frente: bordado 1 cor, 14 cm de largura."
+    lados: [frente, costas]
+    cores: [preto, areia, oliva]
+    destaque: true
+  - id: mol-orelhas
+    tipo: moletom
+    nome: "Moletom Orelhas"
+    conceito: "O símbolo das orelhas pequeno na frente e grande nas costas, como um selo da casa."
+    descricao: "Moletom canguru com capuz, flanelado por dentro. Orelhas bordadas pequenas no peito e estampadas em traço grande nas costas."
+    tecnica: "Frente: bordado 1 cor, 7 cm. Costas: silk 1 cor, 30 cm de largura."
+    lados: [frente, costas]
+    cores: [chumbo, off-white]
+  - id: mol-lar
+    tipo: moletom
+    nome: "Moletom Lar"
+    conceito: "Lar é onde o focinho está. A frase nas costas, o símbolo na frente."
+    descricao: "Moletom canguru com capuz, flanelado por dentro. Focinho bordado no peito e a frase Lar é onde o focinho está em silk nas costas."
+    tecnica: "Frente: bordado 1 cor, 6 cm. Costas: silk 1 cor, 28 cm de largura."
+    lados: [frente, costas]
+    cores: [preto, oliva]
+
+  # ---------------------------------------------------------------- bonés
+  - id: bone-focinho
+    tipo: bone
+    nome: "Boné Focinho"
+    conceito: "O focinho da marca, bordado na frente de um boné de aba curva. O acessório mais simples da coleção."
+    descricao: "Boné dad hat de 6 gomos em sarja de algodão, aba curva, fecho de metal regulável, com o focinho bordado em 1 cor na frente."
+    tecnica: "Frente: bordado 1 cor, 5,5 cm."
+    lados: [frente, lateral]
+    cores: [preto, areia, oliva]
+    tamanhos: [Único]
+    destaque: true
+  - id: bone-pet-lover
+    tipo: bone
+    nome: "Boné Pet Lover"
+    conceito: "PET LOVER em caixa alta, espaçado, com o focinho pequeno na lateral."
+    descricao: "Boné dad hat de 6 gomos em sarja de algodão, aba curva, fecho de metal regulável, com PET LOVER bordado na frente e o focinho na lateral."
+    tecnica: "Frente: bordado 1 cor, 9 cm de largura. Lateral: bordado 1 cor, 2,5 cm."
+    lados: [frente, lateral]
+    cores: [off-white, preto]
+    tamanhos: [Único]
+  - id: bone-orelhas
+    tipo: bone
+    nome: "Boné Orelhas"
+    conceito: "As orelhas de cão e gato num traço só, na frente do boné."
+    descricao: "Boné dad hat de 6 gomos em sarja de algodão, aba curva, fecho de metal regulável, com as orelhas bordadas em contorno na frente."
+    tecnica: "Frente: bordado de contorno 1 cor, 6 cm."
+    lados: [frente, lateral]
+    cores: [chumbo, areia]
+    tamanhos: [Único]

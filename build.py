@@ -14,6 +14,7 @@ from urllib.parse import quote_plus
 from email.utils import format_datetime
 import subprocess, shutil as _sh
 import yaml, markdown
+import loja as LOJA
 from markupsafe import Markup, escape
 from jinja2 import Environment, FileSystemLoader
 
@@ -34,6 +35,8 @@ VIDEOS = load("data/videos.yaml")
 PHOTOS = {p["id"]: p for p in load("data/photos.yaml")}
 FORMATS = {f["id"]: f for f in load("data/formats.yaml")}
 SITE_URL = CFG["site"]["url"].rstrip("/")
+COLECAO = LOJA.carregar_colecao(MODE)          # produtos próprios (só aprovados no site publicado)
+AFILIADOS = LOJA.carregar_afiliados(load("data/products.yaml"), CFG, TODAY)
 
 # ---------------------------------------------------------------- utilidades
 def slugify(s, sep="-"):
@@ -231,7 +234,9 @@ def related(a, n=4):
     pool += [x for x in ARTICLES if x is not a and x not in pool]
     return pool[:n]
 import hashlib
-env.globals["asset_v"] = hashlib.sha1((ROOT / "static/assets/site.css").read_bytes() + (ROOT / "static/assets/site.js").read_bytes()).hexdigest()[:10]
+env.globals["asset_v"] = hashlib.sha1(b"".join((ROOT / f"static/assets/{f}").read_bytes() for f in ("site.css", "site.js", "loja.css", "loja.js"))).hexdigest()[:10]
+env.globals.update(COLECAO=COLECAO, AFILIADOS=AFILIADOS, LOJA_CATS=LOJA.CATEGORIAS, CAT_LOJA=LOJA.CAT_LOJA, na_categoria=LOJA.na_categoria, brl=LOJA.brl,
+                   loja_cfg={"api": __import__("os").environ.get("PTF_API_URL") or (CFG.get("store") or {}).get("api_url", ""), "whatsapp": (CFG.get("store") or {}).get("whatsapp", "")})
 env.globals["related"] = related
 env.globals["prods"] = lambda ids: [PRODUCTS[i] for i in (ids or []) if i in PRODUCTS]
 
@@ -265,6 +270,13 @@ def expand_shortcodes(html_, ctx):
             return str(M.video_grid())
         if name == "anuncio":
             return str(M.ad("in_article"))
+        if name == "vitrine":   # [[vitrine: categoria]] ou [[vitrine]] (destaques)
+            items = [a for a in AFILIADOS if (LOJA.na_categoria(a, arg) if arg else a["destaque"])]
+            return str(M.vitrine_afiliados(items[:8], arg or "destaques"))
+        if name == "categorias-loja":
+            return str(M.chips_categorias())
+        if name == "colecao":
+            return str(M.vitrine_colecao(COLECAO[:4]))
         if name == "cards":
             return str(M.card_row([BY_SLUG[s.strip()] for s in arg.split(",") if s.strip() in BY_SLUG]))
         print(f"  aviso: shortcode desconhecido [[{name}]]")
@@ -299,6 +311,11 @@ def build():
     if OUT.exists():
         shutil.rmtree(OUT)
     shutil.copytree(ROOT / "static", OUT)
+    # Arte da coleção que ainda não foi aprovada pelo dono não vai para o site publicado.
+    aprovados = {pr["id"] for pr in COLECAO if pr["aprovado"]}
+    for d in (OUT / "colecao").glob("*"):
+        if MODE == "prod" and d.is_dir() and d.name not in aprovados:
+            shutil.rmtree(d)
     M = env.get_template("_macros.html").module
     (OUT / "assets/covers").mkdir(parents=True, exist_ok=True)
 
@@ -348,7 +365,25 @@ def build():
                title=p.get("seo_title", p["title"]), description=p.get("description", ""),
                noindex=p.get("noindex", False))
 
-    render("home.html", "", title=CFG["site"]["name"] + ": comportamento e saúde de cães e gatos",
+    # loja: coleção própria, carrinho, checkout, pedido, conta, vitrines de achadinhos, blog e categorias
+    render("colecao.html", "colecao", title="Pet Lover: a coleção Por Trás do Focinho",
+           description="Camisetas, moletons e bonés originais para quem vive com cães e gatos. Pré-venda com prazo, cancelamento e reembolso claros antes do pagamento.")
+    for pr in COLECAO:
+        render("produto.html", pr["path"], pr=pr, title=f"{pr['nome']} | Coleção Pet Lover", description=pr["descricao"][:158],
+               noindex=not pr["aprovado"])
+    for slug, tpl, tit in [("carrinho", "carrinho.html", "Seu carrinho"), ("finalizar", "finalizar.html", "Finalizar pedido"),
+                           ("pedido", "pedido.html", "Acompanhar pedido"), ("minha-conta", "conta.html", "Minha conta")]:
+        render(tpl, slug, title=tit, description="", noindex=True)
+    for c in LOJA.CATEGORIAS:
+        items = [a for a in AFILIADOS if LOJA.na_categoria(a, c["slug"])]
+        tit = f"Achadinhos para {c['nome'].lower()}" if c["slug"] in ("cachorros", "gatos") else f"Achadinhos de {c['nome'].lower()} para pets"
+        render("achadinhos-cat.html", f"achadinhos/{c['slug']}", c=c, items=items, title=tit,
+               description=c["desc"] + " Seleção do Por Trás do Focinho com links de afiliado identificados.")
+    render("ofertas.html", "ofertas", title="Ofertas com preço conferido", description="Achadinhos com desconto real e preço conferido pela equipe do Por Trás do Focinho.")
+    render("categorias.html", "categorias", title="Categorias", description="Achadinhos por categoria, a coleção Pet Lover e os artigos do blog por tema.")
+    render("blog.html", "blog", title="Blog: comportamento, saúde e vida com pets", description="Todos os artigos do Por Trás do Focinho sobre comportamento, saúde, raças, gatos e vida com pets.")
+
+    render("home.html", "", title=CFG["site"]["name"] + ": achadinhos, moda pet e guias para cães e gatos",
            description=CFG["site"]["tagline"], is_home=True)
     render("painel.html", "painel", title="Painel editorial e de receita", description="", noindex=True)
     render("404.html", "404", title="Página não encontrada", description="", noindex=True)
@@ -358,11 +393,17 @@ def build():
     # busca, sitemap, robots, feed, ads.txt
     idx = [{"t": a["title"], "d": a["description"], "c": a["cat"]["short"],
             "u": a["path"], "k": " ".join(a.get("keywords", []))} for a in ARTICLES]
+    idx += [{"t": pr["nome"], "d": pr["conceito"], "c": "Coleção Pet Lover", "u": pr["path"], "k": pr["tipo"] + " roupa camiseta moletom bone"} for pr in COLECAO]
+    idx += [{"t": a["nome"], "d": a["para_quem"], "c": "Achadinho · " + LOJA.CAT_LOJA.get(a["categoria"], {}).get("nome", ""), "u": "achadinhos/" + (a["categoria"] or "cachorros"), "k": a["categoria"] + " " + a["animal"]} for a in AFILIADOS]
+    idx += [{"t": c["nome"], "d": c["desc"], "c": "Categoria", "u": "achadinhos/" + c["slug"], "k": "categoria produtos"} for c in LOJA.CATEGORIAS]
     (OUT / "search-index.json").write_text(json.dumps(idx, ensure_ascii=False), encoding="utf-8")
 
     urls = [("", TODAY, "1.0")] + [(f"categoria/{c['slug']}", TODAY, "0.8") for c in CATS]
     urls += [(a["path"], a["updated"], "0.9" if a.get("pillar") else "0.7") for a in ARTICLES]
     urls += [(p["slug"], TODAY, "0.4") for p in PAGES if not p.get("noindex") and p["slug"] != "index"]
+    urls += [("colecao", TODAY, "0.8"), ("ofertas", TODAY, "0.6"), ("categorias", TODAY, "0.5"), ("blog", TODAY, "0.7")]
+    urls += [(f"achadinhos/{c['slug']}", TODAY, "0.6") for c in LOJA.CATEGORIAS]
+    urls += [(pr["path"], TODAY, "0.8") for pr in COLECAO if pr["aprovado"]]
     sm = ['<?xml version="1.0" encoding="UTF-8"?>',
           '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">']
     sm += [f"<url><loc>{abs_url(u)}</loc><lastmod>{d.isoformat()}</lastmod><priority>{p}</priority></url>"
@@ -370,7 +411,7 @@ def build():
     sm.append("</urlset>")
     (OUT / "sitemap.xml").write_text("\n".join(sm), encoding="utf-8")
     (OUT / "robots.txt").write_text(
-        f"User-agent: *\nAllow: /\nDisallow: /painel/\nDisallow: /admin/\nDisallow: /guia-gratuito/\n\nSitemap: {SITE_URL}/sitemap.xml\n",
+        f"User-agent: *\nAllow: /\nDisallow: /painel/\nDisallow: /admin/\nDisallow: /guia-gratuito/\nDisallow: /carrinho/\nDisallow: /finalizar/\nDisallow: /pedido/\nDisallow: /minha-conta/\n\nSitemap: {SITE_URL}/sitemap.xml\n",
         encoding="utf-8")
     items = []
     for a in ARTICLES[:20]:

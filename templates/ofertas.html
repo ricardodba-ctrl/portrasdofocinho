@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% block bodyclass %}loja{% endblock %}
+{% block main %}
+<header class="page-head"><div class="page-head-in">{{ m.crumbs([("Início", url('')), ("Ofertas", None)]) }}<h1>Ofertas com preço conferido</h1>
+<p>Só entra aqui achadinho com desconto real, conferido pela equipe nos últimos 7 dias. O preço final vale na loja.</p></div></header>
+<section class="band">
+  {% set com_desconto = AFILIADOS | selectattr("desconto") | list %}
+  {% if com_desconto %}{{ m.vitrine_afiliados(com_desconto, "ofertas") }}
+  {% else %}<div class="empty"><h2>Nenhuma oferta conferida hoje</h2><p>Preferimos não mostrar “desconto” que não conseguimos confirmar. Veja os achadinhos do momento.</p></div>
+  {{ m.vitrine_afiliados((AFILIADOS | selectattr("destaque") | list)[:8], "ofertas-vazio") }}{% endif %}
+</section>
+{% endblock %}

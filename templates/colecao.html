@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% block bodyclass %}loja{% endblock %}
+{% block main %}
+{{ m.banner_colecao(True) }}
+<section class="band">
+  {{ m.crumbs([("Início", url('')), ("Nossa coleção", None)]) }}
+  {% if COLECAO %}
+  {% if COLECAO | rejectattr("aprovado") | list %}<div class="aviso-prop"><b>Prévia interna:</b> os modelos marcados como “Proposta” ainda aguardam a aprovação do dono e não aparecem no site publicado.</div>{% endif %}
+  {% for tipo, nome in [("camiseta", "Camisetas"), ("moletom", "Moletons"), ("bone", "Bonés")] %}
+  {% set itens = COLECAO | selectattr("tipo", "equalto", tipo) | list %}
+  {% if itens %}<div class="sec-head"><h2>{{ nome }}</h2></div><div class="pgrid">{% for pr in itens %}{{ m.prod_card(pr, "colecao-" ~ tipo) }}{% endfor %}</div>{% endif %}
+  {% endfor %}
+  {% else %}
+  <div class="orig-breve"><h2>A coleção Pet Lover está chegando</h2><p>As peças estão na etapa final de aprovação de arte e amostras. Nenhuma venda está aberta ainda. Deixe seu e-mail e avisamos quando a pré-venda começar.</p></div>
+  {{ m.newsletter("inline") }}
+  {% endif %}
+</section>
+<section class="band band-tint">
+  <div class="regras">
+    <div><h3>Pré-venda com prazo claro</h3><p>Cada peça é produzida depois da confirmação do pagamento. O envio do primeiro lote acontece em <b>até 30 dias</b>; a data máxima aparece no carrinho, antes de pagar.</p></div>
+    <div><h3>Cancelamento e reembolso</h3><p>Antes de a produção começar, você cancela pelo link do pedido e recebe o valor de volta pelo Mercado Pago. Depois da entrega, vale o direito de arrependimento de 7 dias.</p></div>
+    <div><h3>Esgotou? Fila de espera grátis</h3><p>Se uma cor ou tamanho acabar, entre na fila de espera gratuita. Não é compra nem reserva: avisamos quando houver disponibilidade.</p></div>
+  </div>
+  <p><a href="{{ url('pre-venda') }}">Como funciona a pré-venda</a> · <a href="{{ url('trocas-e-devolucoes') }}">Trocas e devoluções</a> · <a href="{{ url('entrega') }}">Entrega</a> · <a href="{{ url('faq') }}">Perguntas frequentes</a></p>
+</section>
+{% endblock %}

@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+{% block bodyclass %}loja{% endblock %}
+{% block main %}
+<section class="band">
+  {{ m.crumbs([("Início", url('')), ("Acompanhar pedido", None)]) }}
+  <h1>Acompanhar pedido</h1>
+  <div class="pedido" data-pedido><p class="small">Carregando seu pedido…</p></div>
+  <p class="small">Dúvidas? Escreva para <a href="mailto:{{ cfg.site.email }}">{{ cfg.site.email }}</a>{% if loja_cfg.whatsapp %} ou chame no <a href="https://wa.me/{{ loja_cfg.whatsapp }}" target="_blank" rel="noopener">WhatsApp</a>{% endif %}.</p>
+</section>
+{% endblock %}

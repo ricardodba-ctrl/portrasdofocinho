@@ -1,0 +1,45 @@
+# Premissas de custo da coleção PET LOVER. Edite e rode:  python tools/precificacao.py
+# Gera docs/precificacao.md e grava o preço sugerido de cada modelo em data/collection-precos.yaml.
+# ATENÇÃO: os custos de peça, bordado, silk e embalagem são ESTIMATIVAS DE MERCADO AINDA NÃO COTADAS.
+# Troque pelos valores das cotações dos fornecedores antes de abrir a pré-venda.
+# Fontes que já são do dono: taxas Mercado Pago (painel, 24/11/2026), imposto do Simples (planilha de
+# precificação de 21/11/2026, a confirmar com o contador).
+
+taxas:
+  mp_cartao: 0.0498          # Mercado Pago, cartão com recebimento na hora (painel, 24/11/2026)
+  mp_pix: 0.0099             # Mercado Pago, PIX
+  mix_pix: 0.50              # fatia estimada das vendas em PIX
+  imposto: 0.04              # Simples Nacional, faixa inicial (confirmar com contador; MEI muda a conta)
+  perdas_trocas: 0.03        # reserva para trocas de tamanho e defeitos
+  markup: 1.00               # margem de 100% sobre o custo (decisão do dono, 03/12/2026): depois de taxas,
+                             # imposto e trocas, sobra por peça um valor igual ao custo da peça
+
+por_peca:
+  embalagem:      {camiseta: 3.50, moletom: 4.50, bone: 4.00}   # saco kraft, etiqueta, cartão com QR
+  frete_subsidio: {camiseta: 8.00, moletom: 10.00, bone: 8.00}  # parte do frete que a loja absorve
+  doacao: 0.00              # Patas que Transformam: 0 nesta coleção (a Coleção 01 solidária usa R$ 7)
+
+base:                        # peça lisa no atacado (ESTIMATIVA, cotar)
+  camiseta: 30.00            # algodão penteado 30/1, 180–200 g/m², regular fit premium
+  moletom: 78.00             # canguru com capuz, flanelado
+  bone: 22.00                # dad hat 6 gomos, sarja de algodão, fecho de metal
+
+aplicacao:                   # custo por aplicação (ESTIMATIVA, cotar; bordado inclui rateio da matriz)
+  bordado_pequeno: 9.00      # até 7 cm
+  bordado_medio: 14.00       # até 15 cm
+  bordado_lateral: 5.00      # até 3 cm
+  silk_pequeno: 6.00         # até 10 cm (DTF em tiragem pequena)
+  silk_grande: 14.00         # até 30 cm (DTF em tiragem pequena)
+
+modelos:                     # aplicações de cada modelo (ver tecnica em data/collection.yaml)
+  cam-focinho:          [bordado_pequeno, silk_pequeno]
+  cam-orelhas:          [bordado_pequeno]
+  cam-chegar-em-casa:   [bordado_pequeno, silk_grande]
+  cam-quem-tem-entende: [silk_grande]
+  cam-linguagem-do-afeto: [silk_pequeno, silk_grande]
+  mol-pet-lover:        [bordado_medio]
+  mol-orelhas:          [bordado_pequeno, silk_grande]
+  mol-lar:              [bordado_pequeno, silk_grande]
+  bone-focinho:         [bordado_pequeno]
+  bone-pet-lover:       [bordado_medio, bordado_lateral]
+  bone-orelhas:         [bordado_pequeno]

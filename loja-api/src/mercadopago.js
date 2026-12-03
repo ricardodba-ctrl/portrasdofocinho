@@ -1,0 +1,84 @@
+// Mercado Pago — Checkout Pro (PIX, cartão, boleto e saldo na conta) + webhook com assinatura.
+// Documentação: https://www.mercadopago.com.br/developers/pt/docs/checkout-pro
+import { hmacHex, iguaisSeguro } from "./util.js";
+
+const base = env => env.MP_API_BASE || "https://api.mercadopago.com";
+
+export const mpConfigurado = env => Boolean(env.MP_ACCESS_TOKEN);
+
+async function mpFetch(env, path, opts = {}) {
+  const r = await fetch(base(env) + path, {
+    ...opts,
+    headers: { authorization: `Bearer ${env.MP_ACCESS_TOKEN}`, "content-type": "application/json", ...(opts.headers || {}) },
+  });
+  const txt = await r.text();
+  let body; try { body = JSON.parse(txt); } catch { body = { raw: txt }; }
+  if (!r.ok) {
+    const e = new Error(`Mercado Pago ${r.status}: ${body.message || txt.slice(0, 200)}`);
+    e.status = r.status; e.body = body; throw e;
+  }
+  return body;
+}
+
+// Cria a preferência de pagamento. O valor cobrado vem do banco, nunca do navegador.
+export async function criarPreferencia(env, pedido, itens) {
+  const site = env.SITE_URL.replace(/\/$/, "");
+  const api = env.API_URL.replace(/\/$/, "");
+  const volta = `${site}/pedido/?c=${encodeURIComponent(pedido.codigo)}&t=${encodeURIComponent(pedido.token)}`;
+  const items = itens.map(i => ({
+    id: i.sku, title: `${i.nome} · ${i.cor} · ${i.tamanho}`.slice(0, 250), quantity: i.qtd,
+    unit_price: i.preco_unit / 100, currency_id: "BRL", category_id: "fashion",
+  }));
+  if (pedido.frete > 0) items.push({ id: "frete", title: "Frete", quantity: 1, unit_price: pedido.frete / 100, currency_id: "BRL" });
+  const body = {
+    items,
+    external_reference: pedido.codigo,
+    payer: { name: pedido.nome, email: pedido.email },
+    back_urls: { success: volta, pending: volta, failure: volta },
+    auto_return: "approved",
+    notification_url: `${api}/api/webhooks/mercadopago`,
+    statement_descriptor: "PORTRASDOFOCINHO",
+    metadata: { pedido: pedido.codigo, modalidade: pedido.modalidade },
+    expires: true,
+    expiration_date_to: new Date(Date.now() + 3 * 86400000).toISOString().replace("Z", "-00:00"),
+  };
+  const pref = await mpFetch(env, "/checkout/preferences", {
+    method: "POST", body: JSON.stringify(body), headers: { "x-idempotency-key": `pref-${pedido.codigo}` },
+  });
+  const sandbox = (env.MP_AMBIENTE || "teste") === "teste";
+  return { id: pref.id, url: (sandbox && pref.sandbox_init_point) || pref.init_point };
+}
+
+export const buscarPagamento = (env, id) => mpFetch(env, `/v1/payments/${encodeURIComponent(id)}`);
+
+export const reembolsar = (env, paymentId, chave) =>
+  mpFetch(env, `/v1/payments/${encodeURIComponent(paymentId)}/refunds`, {
+    method: "POST", body: "{}", headers: { "x-idempotency-key": chave },
+  });
+
+// Valida o cabeçalho x-signature (ts=...,v1=...) com a chave secreta do webhook.
+// Manifesto oficial: "id:<data.id>;request-id:<x-request-id>;ts:<ts>;"
+export async function assinaturaValida(env, req, dataId) {
+  if (!env.MP_WEBHOOK_SECRET) return false;
+  const sig = req.headers.get("x-signature") || "";
+  const reqId = req.headers.get("x-request-id") || "";
+  const partes = Object.fromEntries(sig.split(",").map(p => p.trim().split("=")).filter(p => p.length === 2));
+  if (!partes.ts || !partes.v1) return false;
+  // Rejeita notificações com mais de 15 minutos (ts em milissegundos ou segundos).
+  const ts = Number(partes.ts); const ms = ts > 1e12 ? ts : ts * 1000;
+  if (!Number.isFinite(ms) || Math.abs(Date.now() - ms) > 15 * 60 * 1000) return false;
+  const id = /^[a-z0-9]+$/i.test(dataId) ? String(dataId).toLowerCase() : dataId;
+  let manifesto = `id:${id};`;
+  if (reqId) manifesto += `request-id:${reqId};`;
+  manifesto += `ts:${partes.ts};`;
+  const esperado = await hmacHex(env.MP_WEBHOOK_SECRET, manifesto);
+  return iguaisSeguro(esperado, partes.v1);
+}
+
+// Tradução do status do Mercado Pago para o status do pedido.
+export function statusDoPedido(mpStatus) {
+  return ({
+    approved: "pago", authorized: "aguardando_pagamento", pending: "aguardando_pagamento", in_process: "aguardando_pagamento",
+    in_mediation: "pago", rejected: "recusado", cancelled: "cancelado", refunded: "reembolsado", charged_back: "reembolsado",
+  })[mpStatus] || null;
+}

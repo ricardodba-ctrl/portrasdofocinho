@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% block bodyclass %}loja{% endblock %}
+{% block main %}
+<section class="band">
+  {{ m.crumbs([("Início", url('')), ("Minha conta", None)]) }}
+  <h1>Minha conta</h1>
+  <p class="lead-m">Aqui não tem senha para lembrar: cada pedido tem um link seguro de acompanhamento, enviado para o seu e-mail.</p>
+  <div class="conta-grid">
+    <div class="conta-box" data-meus-pedidos><h2>Pedidos feitos neste aparelho</h2><p class="small">Nenhum pedido encontrado neste navegador.</p></div>
+    <form class="conta-box" data-reenviar novalidate>
+      <h2>Não encontrou o link?</h2>
+      <p>Informe o código do pedido (começa com PTF-) e o e-mail da compra. Se estiverem certos, reenviamos o link de acompanhamento para esse e-mail.</p>
+      <label>Código do pedido <input name="codigo" placeholder="PTF-XXXXXX" required></label>
+      <label>E-mail da compra <input name="email" type="email" autocomplete="email" required></label>
+      <button class="btn btn-amber">Reenviar link</button>
+      <p class="form-msg" role="status" aria-live="polite"></p>
+    </form>
+  </div>
+</section>
+{% endblock %}

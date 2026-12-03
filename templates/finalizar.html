@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+{% block bodyclass %}loja{% endblock %}
+{% block main %}
+<section class="band">
+  {{ m.crumbs([("Início", url('')), ("Carrinho", url('carrinho')), ("Finalizar", None)]) }}
+  <h1>Finalizar pedido</h1>
+  <div class="cart">
+    <form class="checkout" data-checkout novalidate>
+      <fieldset><legend>Seus dados</legend>
+        <label>Nome completo <input name="nome" autocomplete="name" required></label>
+        <label>E-mail <input name="email" type="email" autocomplete="email" required></label>
+        <div class="g2"><label>Celular com DDD <input name="telefone" inputmode="tel" autocomplete="tel" required></label>
+        <label>CPF <input name="cpf" inputmode="numeric" autocomplete="off" required></label></div>
+        <p class="small">O CPF é exigido para emissão da nota fiscal e pelo Mercado Pago. Usamos seus dados só para este pedido. <a href="{{ url('politica-de-privacidade') }}">Privacidade</a></p>
+      </fieldset>
+      <fieldset><legend>Entrega</legend>
+        <div class="g2"><label>CEP <input name="cep" inputmode="numeric" autocomplete="postal-code" required></label><label>Estado (UF) <input name="uf" maxlength="2" autocomplete="address-level1" required></label></div>
+        <label>Rua <input name="rua" autocomplete="address-line1" required></label>
+        <div class="g2"><label>Número <input name="numero" required></label><label>Complemento <input name="complemento" autocomplete="address-line2"></label></div>
+        <div class="g2"><label>Bairro <input name="bairro" required></label><label>Cidade <input name="cidade" autocomplete="address-level2" required></label></div>
+      </fieldset>
+      <fieldset class="aceites"><legend>Antes de pagar</legend>
+        <div class="prev-box" data-prev-aviso hidden>
+          <p><b>Condições da pré-venda</b></p>
+          <ul><li>Produção sob encomenda, iniciada depois da confirmação do pagamento.</li>
+          <li>Prazo máximo estimado de envio do 1º lote: <b data-prazo-data></b> (até <b data-prazo-dias>30</b> dias).</li>
+          <li>Cancelamento com reembolso integral até o início da produção, pelo link do pedido.</li>
+          <li>Depois da entrega: direito de arrependimento de 7 dias e troca de tamanho em até 30 dias.</li>
+          <li>Acompanhamento pelo link enviado por e-mail.</li></ul>
+          <label class="consent"><input type="checkbox" name="aceite_prevenda"> Li e concordo com o prazo, o cancelamento e o reembolso da pré-venda.</label>
+        </div>
+        <label class="consent"><input type="checkbox" name="aceite_termos" required> Li os <a href="{{ url('termos-de-uso') }}" target="_blank">termos</a>, a <a href="{{ url('trocas-e-devolucoes') }}" target="_blank">política de trocas</a> e a <a href="{{ url('politica-de-privacidade') }}" target="_blank">política de privacidade</a>.</label>
+      </fieldset>
+      <button class="btn btn-amber" type="submit" data-pagar>Ir para o pagamento</button>
+      <p class="form-msg" role="status" aria-live="polite"></p>
+    </form>
+    <aside class="cart-resumo" data-cart-resumo>
+      <h2>Seu pedido</h2><div data-mini-itens></div>
+      <dl><dt>Subtotal</dt><dd data-subtotal></dd><dt>Frete</dt><dd data-frete></dd><dt class="tot">Total</dt><dd class="tot" data-total></dd></dl>
+      <p class="small">Você será levado ao Mercado Pago para pagar com PIX, cartão ou outros meios. O pedido só é confirmado quando o Mercado Pago avisa a loja.</p>
+    </aside>
+  </div>
+</section>
+{% endblock %}
