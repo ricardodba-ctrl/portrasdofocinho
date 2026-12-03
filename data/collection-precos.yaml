@@ -1,34 +1,34 @@
 # Gerado por tools/precificacao.py. Não edite à mão: edite data/pricing.yaml.
 cam-focinho:
-  preco: 102.9
+  preco: 125.9
   custo: 56.5
 cam-orelhas:
-  preco: 91.9
+  preco: 112.9
   custo: 50.5
 cam-chegar-em-casa:
-  preco: 117.9
+  preco: 143.9
   custo: 64.5
 cam-quem-tem-entende:
-  preco: 100.9
+  preco: 123.9
   custo: 55.5
 cam-linguagem-do-afeto:
-  preco: 111.9
+  preco: 136.9
   custo: 61.5
 mol-pet-lover:
-  preco: 193.9
+  preco: 236.9
   custo: 106.5
 mol-orelhas:
-  preco: 210.9
+  preco: 256.9
   custo: 115.5
 mol-lar:
-  preco: 210.9
+  preco: 256.9
   custo: 115.5
 bone-focinho:
-  preco: 78.9
+  preco: 95.9
   custo: 43.0
 bone-pet-lover:
-  preco: 96.9
+  preco: 117.9
   custo: 53.0
 bone-orelhas:
-  preco: 78.9
+  preco: 95.9
   custo: 43.0

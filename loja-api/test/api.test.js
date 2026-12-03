@@ -138,13 +138,13 @@ test("checkout cria pedido com preço do banco, frete e preferência no Mercado 
   const body = novoCheckout([{ sku: "cam-focinho-preto-m", qtd: 2, preco: 1 }, { sku: "bone-focinho-areia-unico", qtd: 1 }]);
   const r = await j(await req("POST", "/api/checkout", body));
   assert.equal(r.status, 200, JSON.stringify(r.body));
-  assert.equal(r.body.total, 2 * 10290 + 7890 + 1990, "preço vem do banco; o preço enviado pelo navegador é ignorado");
+  assert.equal(r.body.total, 2 * 12590 + 9590 + 1990, "preço vem do banco; o preço enviado pelo navegador é ignorado");
   assert.match(r.body.checkout_url, /^https:\/\/sandbox\.mp\.test/, "em teste usa o sandbox_init_point");
   const pref = mp.prefs.at(-1);
   assert.equal(pref.body.external_reference, r.body.codigo);
   assert.equal(pref.body.notification_url, API + "/api/webhooks/mercadopago");
   assert.equal(pref.idem, "pref-" + r.body.codigo);
-  assert.deepEqual(pref.body.items.map(i => i.unit_price), [102.9, 78.9, 19.9]);
+  assert.deepEqual(pref.body.items.map(i => i.unit_price), [125.9, 95.9, 19.9]);
   pedidoA = { ...r.body, idem: body.idem_key };
   const p = await db.prepare("SELECT * FROM pedidos WHERE codigo = ?").bind(r.body.codigo).first();
   assert.equal(p.status, "aguardando_pagamento");

@@ -86,21 +86,21 @@ Relatório de 03/12/2026. Branch `loja-marketplace` (não publicada: o site no a
 ## 6. Preços (calculados a partir dos custos)
 
 Cálculo completo em `docs/precificacao.md` (gerado por `tools/precificacao.py` a partir de `data/pricing.yaml`).
-Fórmula: `preço = custo fixo da peça ÷ (1 − taxas sobre a venda − margem alvo)`, arredondado para ,90. Inclui peça, aplicação, embalagem, frete subsidiado, Mercado Pago (média PIX 0,99% e cartão 4,98%), imposto de 4% (Simples, a confirmar com o contador), 3% para trocas e margem de contribuição de 35%.
+Fórmula (margem de 100% sobre o custo, decisão do dono em 03/12/2026): `preço = custo fixo da peça × 2 ÷ (1 − taxas sobre a venda)`, arredondado para ,90. Depois de pagar Mercado Pago (média PIX 0,99% e cartão 4,98%), imposto de 4% (Simples, a confirmar com o contador) e 3% para trocas, sobra por peça pelo menos o próprio custo. O custo inclui peça, aplicação, embalagem e frete subsidiado.
 
 | Modelo | Custo | Preço sugerido |
 |---|---:|---:|
-| Camiseta Orelhas | R$ 50,50 | R$ 91,90 |
-| Camiseta Quem tem, entende. | R$ 55,50 | R$ 100,90 |
-| Camiseta Focinho | R$ 56,50 | R$ 102,90 |
-| Camiseta Linguagem do Afeto | R$ 61,50 | R$ 111,90 |
-| Camiseta Chegar em Casa | R$ 64,50 | R$ 117,90 |
-| Moletom Pet Lover | R$ 106,50 | R$ 193,90 |
-| Moletom Orelhas / Lar | R$ 115,50 | R$ 210,90 |
-| Boné Focinho / Orelhas | R$ 43,00 | R$ 78,90 |
-| Boné Pet Lover | R$ 53,00 | R$ 96,90 |
+| Camiseta Orelhas | R$ 50,50 | R$ 112,90 |
+| Camiseta Quem tem, entende. | R$ 55,50 | R$ 123,90 |
+| Camiseta Focinho | R$ 56,50 | R$ 125,90 |
+| Camiseta Linguagem do Afeto | R$ 61,50 | R$ 136,90 |
+| Camiseta Chegar em Casa | R$ 64,50 | R$ 143,90 |
+| Moletom Pet Lover | R$ 106,50 | R$ 236,90 |
+| Moletom Orelhas / Lar | R$ 115,50 | R$ 256,90 |
+| Boné Focinho / Orelhas | R$ 43,00 | R$ 95,90 |
+| Boné Pet Lover | R$ 53,00 | R$ 117,90 |
 
-⚠️ **Os custos de peça, bordado, silk e embalagem são estimativas, não cotações.** Troque pelos valores dos fornecedores em `data/pricing.yaml`, rode `python tools/precificacao.py` e `python tools/gerar_seed.py`, e os preços se atualizam. A pesquisa da Coleção 01 indicava R$ 129 a 139 para camisetas bordadas: se preferir esse posicionamento, a margem sobe. 👀
+⚠️ **Os custos de peça, bordado, silk e embalagem são estimativas, não cotações.** Troque pelos valores dos fornecedores em `data/pricing.yaml`, rode `python tools/precificacao.py` e `python tools/gerar_seed.py`, e os preços se atualizam. Com custo cotado mais alto, o preço sobe junto (a margem de 100% é mantida). 👀
 
 ## 7. Testes feitos
 

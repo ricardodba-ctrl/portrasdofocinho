@@ -11,7 +11,8 @@ taxas:
   mix_pix: 0.50              # fatia estimada das vendas em PIX
   imposto: 0.04              # Simples Nacional, faixa inicial (confirmar com contador; MEI muda a conta)
   perdas_trocas: 0.03        # reserva para trocas de tamanho e defeitos
-  margem_alvo: 0.35          # margem de contribuição desejada (paga anúncios, fotos e estrutura)
+  markup: 1.00               # margem de 100% sobre o custo (decisão do dono, 03/12/2026): depois de taxas,
+                             # imposto e trocas, sobra por peça um valor igual ao custo da peça
 
 por_peca:
   embalagem:      {camiseta: 3.50, moletom: 4.50, bone: 4.00}   # saco kraft, etiqueta, cartão com QR
