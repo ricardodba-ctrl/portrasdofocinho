@@ -350,3 +350,12 @@ test("webhook de pagamento inexistente (simulação do painel do MP) é ignorado
   assert.equal(r.status, 200);
   assert.equal((await r.json()).ignorado, true);
 });
+
+test("preferência leva CPF, telefone e endereço do comprador (Mercado Pago não pede de novo)", async () => {
+  const { dadosDoComprador } = await import("../src/mercadopago.js");
+  const p = dadosDoComprador({ nome: "Maria da Silva", email: "m@ex.com", cpf: "529.982.247-25", telefone: "(11) 98765-4321",
+    endereco: JSON.stringify({ cep: "09750-000", rua: "Rua A", numero: "10" }) });
+  assert.deepEqual(p, { name: "Maria", surname: "da Silva", email: "m@ex.com", identification: { type: "CPF", number: "52998224725" },
+    phone: { area_code: "11", number: "987654321" }, address: { zip_code: "09750000", street_name: "Rua A", street_number: "10" } });
+  assert.deepEqual(dadosDoComprador({ nome: "Ana", email: "a@ex.com" }), { name: "Ana", surname: "", email: "a@ex.com" });
+});
