@@ -181,6 +181,7 @@ items:
     links: {Mercado Livre: "https://meli.la/26v6duA"}
     image: "https://http2.mlstatic.com/D_Q_NP_2X_860732-MLB119919519805_102026-V-caminha-pet-pra-cachorro-raca-pequena-gato-impermeavel-ziper.webp"
   - id: ml-pote-racao
+    pausado: true   # 03/12/2026: link do Mercado Livre caiu (abre perfil vazio). Gere um link novo no painel de afiliados, troque abaixo e apague esta linha.
     categoria: alimentacao
     animal: ambos
     name: Pote hermético para ração (2,5 L, com medidor)

@@ -26,7 +26,12 @@ links = set(re.findall(r"meli\.la/\w+", base))
 html_todo = "\n".join(p.read_text(encoding="utf-8") for p in DIST.rglob("*.html"))
 fonte = "\n".join(p.read_text(encoding="utf-8") for p in list((ROOT / "content").rglob("*.md")) + list((ROOT / "data").glob("*.yaml")))
 sumiram_fonte = [l for l in links if l not in fonte]
-sumiram_html = [l for l in links if l not in html_todo]
+# Itens com "pausado: true" (link caído, aguardando link novo) continuam no YAML mas saem do site de propósito.
+import yaml
+pausados = {l for p in (yaml.safe_load((ROOT / "data/products.yaml").read_text(encoding="utf-8")) or {}).get("items", [])
+            if p.get("pausado") for l in re.findall(r"meli\.la/\w+", str(p.get("links", "")))}
+sumiram_html = [l for l in links if l not in html_todo and l not in pausados]
+if pausados: avisos.append(f"links de afiliado pausados (fora do site até trocar o link): {sorted(pausados)}")
 if sumiram_fonte: erros.append(f"links de afiliado removidos do conteúdo: {sumiram_fonte}")
 if sumiram_html: erros.append(f"links de afiliado que não aparecem em nenhuma página: {sumiram_html}")
 if "tag=portrasdofoci-20" not in html_todo: erros.append("tag da Amazon não aparece no site")
