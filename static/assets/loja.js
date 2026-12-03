@@ -96,7 +96,7 @@
       if (!s.tam) { disp.textContent = "Escolha o tamanho."; btn.disabled = true; return; }
       const v = prod && prod.variantes.find(x => x.sku === s.sku);
       const d = v ? v.disp : "indisponivel";
-      if (d === "prevenda") { disp.innerHTML = `<b>Pré-venda aberta.</b> Envio do 1º lote em até ${prod.prazo_dias} dias (até ${dataMais(prod.prazo_dias)}).`; btn.textContent = "Comprar na pré-venda"; btn.disabled = !cat.pagamento_configurado; }
+      if (d === "prevenda") { disp.innerHTML = `<b>Pré-venda aberta.</b> Envio do 1º lote em até ${prod.prazo_dias} dias (até ${dataMais(prod.prazo_dias)}).`; btn.textContent = "Adicionar ao carrinho"; btn.disabled = !cat.pagamento_configurado; }
       else if (d === "pronta_entrega") { disp.innerHTML = `<b>Pronta entrega.</b> ${v.max <= 3 ? "Últimas unidades." : ""}`; btn.textContent = "Adicionar ao carrinho"; btn.disabled = !cat.pagamento_configurado; }
       else { disp.textContent = d === "esgotado" ? "Esgotado nesta cor e tamanho." : "Ainda não está à venda."; btn.disabled = true; btn.hidden = true; fila.hidden = false; }
       if (!btn.disabled) $("input[name=qtd]", f).max = Math.min(10, v.max);
@@ -226,19 +226,56 @@
         if (!r.erro) { const s = (n, x) => { const i = $(`input[name=${n}]`, ck); if (i && !i.value && x) i.value = x; };
           s("rua", r.logradouro); s("bairro", r.bairro); s("cidade", r.localidade); s("uf", r.uf); } } catch (e) {}
     });
+    // Validação por campo, como nas grandes lojas: mensagem embaixo do campo e foco no primeiro que falta.
+    const validar = (d, prev) => {
+      const e = [];
+      if ((d.nome || "").trim().split(/\s+/).length < 2) e.push(["nome", "Informe nome e sobrenome."]);
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test((d.email || "").trim())) e.push(["email", "Informe um e-mail válido."]);
+      if ((d.telefone || "").replace(/\D/g, "").length < 10) e.push(["telefone", "Informe o celular com DDD."]);
+      if (!cpfOk(d.cpf || "")) e.push(["cpf", (d.cpf || "").trim() ? "CPF inválido. Confira os números." : "Informe o CPF."]);
+      if ((d.cep || "").replace(/\D/g, "").length !== 8) e.push(["cep", "Informe o CEP com 8 números."]);
+      if (!/^[A-Za-z]{2}$/.test((d.uf || "").trim())) e.push(["uf", "UF com 2 letras (ex.: SP)."]);
+      for (const [n, t] of [["rua", "Informe a rua."], ["numero", "Informe o número (ou S/N)."], ["bairro", "Informe o bairro."], ["cidade", "Informe a cidade."]])
+        if (!(d[n] || "").trim()) e.push([n, t]);
+      if (prev && !d.aceite_prevenda) e.push(["aceite_prevenda", "Marque para aceitar as condições da pré-venda."]);
+      if (!d.aceite_termos) e.push(["aceite_termos", "Marque para aceitar os termos."]);
+      return e;
+    };
+    const mostrarErros = erros => {
+      $$(".campo-erro", ck).forEach(x => x.parentNode.removeChild(x));
+      $$("[aria-invalid]", ck).forEach(x => { x.removeAttribute("aria-invalid"); x.removeAttribute("aria-describedby"); });
+      for (const [n, t] of erros) {
+        const i = $(`[name=${n}]`, ck); if (!i) continue;
+        i.setAttribute("aria-invalid", "true");
+        const m = document.createElement("span"); m.className = "campo-erro"; m.id = "erro-" + n; m.textContent = t;
+        i.setAttribute("aria-describedby", m.id); i.closest("label").appendChild(m);
+      }
+    };
+    let tentou = false;
+    const revalidar = () => {
+      if (!tentou) return;
+      const er = validar(Object.fromEntries(new FormData(ck)), carrinho().some(i => i.disp !== "pronta_entrega"));
+      mostrarErros(er); msg.textContent = er.length ? msg.textContent : "";
+    };
+    const mascara = (n, f) => { const i = $(`input[name=${n}]`, ck); if (i) i.addEventListener("input", () => { const v = f(i.value.replace(/\D/g, "")); if (v !== i.value) i.value = v; }); };
+    mascara("cpf", v => v.slice(0, 11).replace(/^(\d{3})(\d)/, "$1.$2").replace(/^(\d{3})\.(\d{3})(\d)/, "$1.$2.$3").replace(/^(\d{3})\.(\d{3})\.(\d{3})(\d)/, "$1.$2.$3-$4"));
+    mascara("cep", v => v.slice(0, 8).replace(/^(\d{5})(\d)/, "$1-$2"));
+    mascara("telefone", v => { v = v.slice(0, 11); if (!v) return ""; if (v.length <= 2) return "(" + v; if (v.length <= 6) return `(${v.slice(0, 2)}) ${v.slice(2)}`; const k = v.length === 11 ? 7 : 6; return `(${v.slice(0, 2)}) ${v.slice(2, k)}-${v.slice(k)}`; });
+    $$("input", ck).forEach(i => { i.addEventListener("input", revalidar); i.addEventListener("change", revalidar); });
+
     ck.addEventListener("submit", async e => {
       e.preventDefault();
       const d = Object.fromEntries(new FormData(ck)), c = carrinho();
       const prev = c.some(i => i.disp !== "pronta_entrega");
-      const falta = [];
-      if ((d.nome || "").trim().split(/\s+/).length < 2) falta.push("nome completo");
-      if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(d.email || "")) falta.push("e-mail");
-      if ((d.telefone || "").replace(/\D/g, "").length < 10) falta.push("celular com DDD");
-      if (!cpfOk(d.cpf || "")) falta.push("CPF válido");
-      if ((d.cep || "").replace(/\D/g, "").length !== 8 || !d.rua || !d.numero || !d.bairro || !d.cidade || !/^[A-Za-z]{2}$/.test(d.uf || "")) falta.push("endereço completo");
-      if (prev && !d.aceite_prevenda) falta.push("aceite das condições da pré-venda");
-      if (!d.aceite_termos) falta.push("aceite dos termos");
-      if (falta.length) { msg.textContent = "Confira: " + falta.join(", ") + "."; return; }
+      const erros = validar(d, prev);
+      if (erros.length) {
+        tentou = true; mostrarErros(erros);
+        msg.textContent = erros.length === 1 ? "Falta 1 campo: " + erros[0][1] : `Faltam ${erros.length} campos. Começamos pelo primeiro.`;
+        const alvo = $(`[name=${erros[0][0]}]`, ck);
+        alvo.scrollIntoView({ behavior: "smooth", block: "center" }); alvo.focus({ preventScroll: true });
+        return;
+      }
+      mostrarErros([]); msg.textContent = "";
       if (!API) { msg.textContent = "Loja em configuração: o pagamento ainda não está aberto. Nada foi cobrado."; return; }
       // Mesma chave enquanto o carrinho e o comprador não mudarem: clique duplo ou recarregar não duplica o pedido.
       const assinatura = JSON.stringify([c.map(i => [i.sku, i.qtd]), d.email, d.cpf]);

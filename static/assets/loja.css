@@ -124,6 +124,8 @@
 .fila-form h2{font-size:22px}
 .fila-form label:not(.consent),.checkout label:not(.consent),.conta-box label{display:block;font-size:14px;font-weight:700;margin-bottom:10px}
 .fila-form input:not([type=checkbox]),.checkout input:not([type=checkbox]),.conta-box input{display:block;width:100%;margin-top:4px;min-height:46px;border:2px solid var(--line);border-radius:10px;padding:0 12px;font:16px var(--sans);background:var(--bg);color:var(--ink)}
+.checkout [aria-invalid=true]{border-color:#e5484d!important;box-shadow:0 0 0 2px rgba(229,72,77,.25)}
+.campo-erro{display:block;color:#ff8a8a;font-size:14px;font-weight:600;margin-top:4px}
 .form-msg{font-weight:700;min-height:1.4em;margin:10px 0 0}
 @media(max-width:860px){.pdp-in{grid-template-columns:1fr}.pdp-info{position:static}.pdp-fotos{grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:82%;overflow-x:auto;scroll-snap-type:x mandatory}.pdp-fotos figure{scroll-snap-align:start}}
 

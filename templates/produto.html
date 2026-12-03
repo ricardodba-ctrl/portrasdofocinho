@@ -27,7 +27,7 @@
           {% if pr.tipo != "bone" %}<p class="small"><a href="{{ url('faq') }}#tamanhos">Tabela de medidas</a></p>{% endif %}</fieldset>
         <label class="qtd">Quantidade <input type="number" name="qtd" min="1" max="10" value="1" inputmode="numeric"></label>
         <p class="pdp-disp" data-disp role="status">Consultando disponibilidade…</p>
-        <button class="btn btn-amber pdp-add" type="submit" disabled>Comprar na pré-venda</button>
+        <button class="btn btn-amber pdp-add" type="submit" disabled>Adicionar ao carrinho</button>
         <div class="prev-box">
           <p><b>Pré-venda:</b> produzimos depois da confirmação do pagamento e enviamos o 1º lote em <b>até {{ pr.prazo_dias }} dias</b>. Você pode cancelar e receber o reembolso até a produção começar. <a href="{{ url('pre-venda') }}">Regras completas</a></p>
         </div>
