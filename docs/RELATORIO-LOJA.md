@@ -138,5 +138,5 @@ O deploy do GitHub Actions agora roda os testes da API e a verificação do site
 ## Atualização de 03/12/2026 (tarde)
 
 - ✅ Os 11 modelos da coleção Pet Lover foram **aprovados pelo dono** e publicados no site com os preços de margem de 100%. As compras continuam desligadas (“Loja em configuração”) até a API, as credenciais do Mercado Pago e a ativação no painel.
-- ✅ CNPJ 10.267.842/0001-68 no rodapé. ⏳ Falta a razão social.
+- ✅ Razão social Aquarela Print e CNPJ 10.267.842/0001-68 no rodapé.
 - ⏳ Os 4 pontos de produção do quadro de aprovação seguem as recomendações do quadro (aprovação geral do dono); confirmar com o fornecedor na cotação.
