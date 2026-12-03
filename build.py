@@ -30,7 +30,7 @@ def load(p):
 CFG = load("config.yaml")
 CATS = load("data/categories.yaml")
 CAT = {c["slug"]: c for c in CATS}
-PRODUCTS = {p["id"]: p for p in load("data/products.yaml")}
+PRODUCTS = {p["id"]: p for p in load("data/products.yaml") if not p.get("pausado")}  # pausado = some de todas as listas
 VIDEOS = load("data/videos.yaml")
 PHOTOS = {p["id"]: p for p in load("data/photos.yaml")}
 FORMATS = {f["id"]: f for f in load("data/formats.yaml")}
@@ -38,7 +38,7 @@ SITE_URL = CFG["site"]["url"].rstrip("/")
 TODOS = LOJA.carregar_colecao(MODE)            # produtos próprios (só aprovados no site publicado)
 COLECAO = [p for p in TODOS if not p["premium"]]   # Pet Lover
 PATAS = [p for p in TODOS if p["premium"]]         # Patas que Transformam (premium)
-AFILIADOS = LOJA.carregar_afiliados(load("data/products.yaml"), CFG, TODAY)
+AFILIADOS = LOJA.carregar_afiliados([p for p in load("data/products.yaml") if not p.get("pausado")], CFG, TODAY)
 
 # ---------------------------------------------------------------- utilidades
 def slugify(s, sep="-"):
