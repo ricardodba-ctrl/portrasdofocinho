@@ -65,7 +65,8 @@
     const body = new FormData(); body.append(f.dataset.field || "EMAIL", email.value); body.append("email_address_check", ""); body.append("locale", "pt");
     try {
       await fetch(action, { method: "POST", body, mode: "no-cors" });
-      msg.innerHTML = 'Pronto! Você está na lista. <a href="' + P.guide + '">Abra o guia aqui</a>.';
+      const end = email.value.replace(/[<>&"]/g, "");
+      msg.innerHTML = '<b>Quase lá!</b> Enviamos um e-mail de <b>Por Trás do Focinho</b> para ' + end + '. Clique em <b>“Confirmar e receber o guia”</b> e o PDF chega em seguida. Não achou? Olhe em Promoções ou Spam. Enquanto isso, <a href="' + P.guide + '">leia o guia on-line</a>.';
       track("generate_lead", { method: "newsletter" }); f.reset();
     } catch (err) { msg.textContent = "Não conseguimos enviar agora. Verifique sua conexão e tente de novo."; }
   }));
