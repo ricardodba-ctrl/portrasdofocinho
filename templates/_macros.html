@@ -101,14 +101,16 @@
 
 {% macro store() -%}
 <section class="store">
-  <div class="store-art" aria-hidden="true">
+  {% set loja_link = cfg.store.url or url('colecao') %}
+  <a class="store-art" href="{{ loja_link }}"{% if cfg.store.url %} target="_blank" rel="noopener"{% endif %} aria-label="Ver as camisetas da coleção" tabindex="-1">
     <svg viewBox="0 0 300 260"><path d="M70 30 L115 15 Q150 40 185 15 L230 30 L285 85 L245 120 L225 100 L225 245 L75 245 L75 100 L55 120 L15 85 Z" fill="#fff" stroke="#0E3B43" stroke-width="5" stroke-linejoin="round"/><path d="M115 15 Q150 40 185 15" fill="none" stroke="#0E3B43" stroke-width="5"/><g transform="translate(150 150) scale(.9)" fill="#F2557A"><ellipse cx="0" cy="18" rx="24" ry="19"/><circle cx="-26" cy="-8" r="10"/><circle cx="-9" cy="-24" r="10"/><circle cx="10" cy="-24" r="10"/><circle cx="27" cy="-8" r="10"/></g></svg>
-  </div>
+  </a>
   <div>
     <h3>Coleção 01 · Amor que Transforma</h3>
     <p>Camisetas do Patas que Transformam: “Você veste uma ideia. E ajuda a transformar uma vida.” A cada peça solidária, R$ {{ cfg.store.donation_per_item }} vão para ações de apoio animal, com prestação de contas pública.</p>
     {% if cfg.store.url %}<a class="btn btn-pink" href="{{ cfg.store.url }}" target="_blank" rel="noopener">Ver a coleção na loja</a>
-    {% else %}<p class="soon">Coleção em produção. Entre na lista de espera: deixe seu e-mail no formulário abaixo e você fica sabendo primeiro quando a pré-venda abrir.</p>{% endif %}
+    {% else %}<p class="soon">A Coleção 01 solidária está em produção. Enquanto isso, a Coleção Pet Lover já está em pré-venda.</p>
+    <a class="btn btn-pink" href="{{ loja_link }}">Ver as camisetas à venda</a>{% endif %}
   </div>
 </section>
 {%- endmacro %}
