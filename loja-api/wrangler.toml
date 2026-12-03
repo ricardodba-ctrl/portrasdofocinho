@@ -16,7 +16,7 @@ workers_dev = true
 [vars]
 SITE_URL = "https://portrasdofocinho.com"
 SITE_ORIGINS = "https://portrasdofocinho.com"
-API_URL = "https://ptf-loja.SEU-SUBDOMINIO.workers.dev"   # PENDENTE: trocar pela URL que o deploy mostrar
+API_URL = "https://ptf-loja.ptf-loja-api.workers.dev"
 MP_AMBIENTE = "teste"                                      # só mude para "producao" depois dos testes no sandbox
 EMAIL_REMETENTE = ""                                       # PENDENTE: ex. loja@portrasdofocinho.com (verificado no Brevo)
 EMAIL_RESPOSTA = "contato@portrasdofocinho.com"
@@ -25,7 +25,7 @@ GITHUB_REPO = "ricardodba-ctrl/portrasdofocinho"
 [[d1_databases]]
 binding = "DB"
 database_name = "ptf-loja"
-database_id = "PENDENTE-rodar-wrangler-d1-create"
+database_id = "aacd64c7-3db4-4d90-af0a-891b32652a5d"
 migrations_dir = "migrations"
 
 [triggers]
