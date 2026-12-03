@@ -140,7 +140,7 @@ items:
 
   # ================================================================ PATAS QUE TRANSFORMAM (premium, solidária)
   # 4 modelos APROVADOS pelo dono em 03/12/2026 (prancha docs/colecao-patas-aprovacao.html).
-  # Diferenças da Pet Lover: malha pesada 240 g/m², bordado em 2 cores, edição numerada de 100 peças por modelo,
+  # Diferenças da Pet Lover: malha pesada 240 g/m², bordado em 2 cores, edição única de 100 peças no total da Coleção 01 (02 = 200, 03 = 300...),
   # caixa de presente com cartão numerado e doação fixa por peça para ações de apoio animal (ver data/pricing.yaml).
   - id: cam-patas-horizonte
     colecao: patas
@@ -148,7 +148,7 @@ items:
     tipo: camiseta
     nome: "Camiseta Horizonte"
     conceito: "Um cão e um gato, de costas, olhando o sol nascer juntos. A primeira manhã de uma vida nova, contada nas costas."
-    descricao: "Camiseta premium de malha pesada (algodão penteado 240 g/m², toque amaciado, modelagem boxy) com o selo Patas que Transformam bordado em 2 cores no peito e a ilustração Horizonte em silk de 2 cores nas costas. Edição numerada de 100 peças."
+    descricao: "Camiseta premium de malha pesada (algodão penteado 240 g/m², toque amaciado, modelagem boxy) com o selo Patas que Transformam bordado em 2 cores no peito e a ilustração Horizonte em silk de 2 cores nas costas. Coleção 01: edição única de 100 peças numeradas, somando todos os modelos."
     tecnica: "Frente: selo bordado 2 cores, 7 cm. Costas: silk 2 cores, 28 cm de largura. Etiqueta interna numerada."
     lados: [frente, costas]
     cores: [cru, floresta]
@@ -160,7 +160,7 @@ items:
     tipo: camiseta
     nome: "Camiseta Recomeço"
     conceito: "Quatro pegadas que atravessam o peito e chegam em casa. Todo recomeço tem quatro patas."
-    descricao: "Camiseta premium de malha pesada (algodão penteado 240 g/m², toque amaciado, modelagem boxy) com a trilha de pegadas até a casa bordada em 2 cores no peito e a frase Todo recomeço tem quatro patas. em silk nas costas. Edição numerada de 100 peças."
+    descricao: "Camiseta premium de malha pesada (algodão penteado 240 g/m², toque amaciado, modelagem boxy) com a trilha de pegadas até a casa bordada em 2 cores no peito e a frase Todo recomeço tem quatro patas. em silk nas costas. Coleção 01: edição única de 100 peças numeradas, somando todos os modelos."
     tecnica: "Frente: bordado 2 cores, 11 cm de largura. Costas: silk 1 cor, 22 cm de largura. Etiqueta interna numerada."
     lados: [frente, costas]
     cores: [vinho, cru]
@@ -172,7 +172,7 @@ items:
     tipo: moletom
     nome: "Moletom Patas que Transformam"
     conceito: "O selo grande da campanha nas costas e a frase que dá sentido a tudo: você veste uma ideia e ajuda a transformar uma vida."
-    descricao: "Moletom canguru premium com capuz forrado, flanelado por dentro (420 g/m²), com o selo Patas que Transformam bordado em 2 cores no peito e o selo grande com a frase da campanha em silk de 2 cores nas costas. Edição numerada de 100 peças."
+    descricao: "Moletom canguru premium com capuz forrado, flanelado por dentro (420 g/m²), com o selo Patas que Transformam bordado em 2 cores no peito e o selo grande com a frase da campanha em silk de 2 cores nas costas. Coleção 01: edição única de 100 peças numeradas, somando todos os modelos."
     tecnica: "Frente: selo bordado 2 cores, 9 cm. Costas: silk 2 cores, 30 cm de largura. Etiqueta interna numerada."
     lados: [frente, costas]
     cores: [floresta, vinho]
@@ -184,7 +184,7 @@ items:
     tipo: bone
     nome: "Boné Selo Patas"
     conceito: "O selo Patas que Transformam bordado em 2 cores num boné de veludo cotelê. O acessório premium da campanha."
-    descricao: "Boné de 6 gomos em veludo cotelê, aba curva, fecho de metal, com o selo Patas que Transformam bordado em 2 cores na frente e o focinho na lateral. Edição numerada de 100 peças."
+    descricao: "Boné de 6 gomos em veludo cotelê, aba curva, fecho de metal, com o selo Patas que Transformam bordado em 2 cores na frente e o focinho na lateral. Coleção 01: edição única de 100 peças numeradas, somando todos os modelos."
     tecnica: "Frente: selo bordado 2 cores, 6 cm. Lateral: bordado 1 cor, 2,5 cm."
     lados: [frente, lateral]
     cores: [floresta, cru]

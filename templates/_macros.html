@@ -89,13 +89,19 @@
 {% endif %}
 {%- endmacro %}
 
+{% macro edicao_unica(classe="small") -%}
+<p class="{{ classe }}"><b>Edição única de {{ cfg.store.campaign_goal }} peças numeradas</b>, somando todos os modelos. Quando acabarem, a Coleção 01 não volta. A Coleção 02 terá 200 peças, a 03 terá 300, e assim por diante: cada coleção nova é maior, e as primeiras são as mais raras.</p>
+{%- endmacro %}
+
 {% macro campaign() -%}
 {% set s = cfg.store %}{% set pct = (s.campaign_sold * 100 / s.campaign_goal) | round(1) %}
 <section class="campaign" data-campanha data-meta="{{ s.campaign_goal }}">
   <h3>{{ s.campaign_name }}</h3>
-  <div class="meter" role="meter" aria-valuemin="0" aria-valuemax="{{ s.campaign_goal }}" aria-valuenow="{{ s.campaign_sold }}" aria-label="Camisetas vendidas"><span style="width:{{ [pct, 1.5] | max }}%"></span></div>
-  <p class="meter-txt"><b class="meter-n">{{ s.campaign_sold }}</b> de {{ s.campaign_goal }} camisetas · R$ {{ s.donation_per_item }} de cada camiseta vão para ações de apoio animal</p>
-  <p class="small">O contador é atualizado a cada venda confirmada. A prestação de contas de cada real destinado fica pública nesta página.</p>
+  <div class="meter" role="meter" aria-valuemin="0" aria-valuemax="{{ s.campaign_goal }}" aria-valuenow="{{ s.campaign_sold }}" aria-label="Peças vendidas da Coleção 01"><span style="width:{{ [pct, 1.5] | max }}%"></span></div>
+  <p class="meter-txt"><b class="meter-n">{{ s.campaign_sold }}</b> de {{ s.campaign_goal }} peças vendidas · <b class="meter-cam">{{ s.campaign_shirts or 0 }}</b> camisetas · restam <b class="meter-resta">{{ s.campaign_goal - s.campaign_sold }}</b></p>
+  {% if PATAS %}{% set ds = PATAS | map(attribute="doacao") | select | list %}<p class="small">De cada peça, {{ brl(ds | min) }} a {{ brl(ds | max) }} vão para ações de apoio animal (R$ 20 por camiseta, R$ 35 pelo moletom, R$ 15 pelo boné), sem margem da loja.</p>{% endif %}
+  {{ edicao_unica() }}
+  <p class="small">O contador é atualizado a cada venda confirmada. A prestação de contas de cada real destinado fica pública na página do projeto.</p>
 </section>
 {%- endmacro %}
 
@@ -108,7 +114,8 @@
   <div>
     <h3>Coleção 01 · Amor que Transforma</h3>
     <p>Camisetas do Patas que Transformam: “Você veste uma ideia. E ajuda a transformar uma vida.” {% if PATAS %}{% set ds = PATAS | map(attribute="doacao") | select | list %}A cada peça, uma parte fixa de {{ brl(ds | min) }} a {{ brl(ds | max) }} vai para ações de apoio animal{% else %}A cada peça solidária, R$ {{ cfg.store.donation_per_item }} vão para ações de apoio animal{% endif %}, com prestação de contas pública.</p>
-    {% if PATAS %}<p>Edição premium numerada: 100 peças por modelo, malha pesada, bordado em 2 cores e caixa de presente.</p>
+    {% if PATAS %}<p>Edição premium numerada, malha pesada, bordado em 2 cores e caixa de presente.</p>
+    {{ edicao_unica("") }}
     <a class="btn btn-pink" href="{{ loja_link }}">Conhecer a coleção premium</a>
     {% elif cfg.store.url %}<a class="btn btn-pink" href="{{ cfg.store.url }}" target="_blank" rel="noopener">Ver a coleção na loja</a>
     {% else %}<p class="soon">A Coleção 01 solidária está em produção. Enquanto isso, a Coleção Pet Lover já está em pré-venda.</p>

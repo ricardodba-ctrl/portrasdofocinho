@@ -10,18 +10,19 @@
     <div>
       <p class="kick">Coleção premium · Edição numerada</p>
       <h1>Patas que Transformam <em>Amor que Transforma</em></h1>
-      <p>Você veste uma ideia. E ajuda a transformar uma vida. Peças de malha pesada, bordado em duas cores e caixa de presente, em edição limitada de 100 peças por modelo. Uma parte fixa de cada peça vai para ações de apoio animal, com prestação de contas pública.</p>
+      <p>Você veste uma ideia. E ajuda a transformar uma vida. Peças de malha pesada, bordado em duas cores e caixa de presente, em edição única de 100 peças numeradas no total. Uma parte fixa de cada peça vai para ações de apoio animal, com prestação de contas pública.</p>
       <a class="btn btn-amber" href="#pecas">Ver as peças</a>
     </div>
     {% if capa and capa.imgs %}{% set fotos = capa.imgs[capa.cores[-1].id] or capa.imgs[capa.cores[0].id] %}
     <img src="{{ url(fotos[-1][1]) }}" alt="{{ capa.nome }}, ilustração das costas" width="800" height="1000">{% endif %}
   </div>
   <div class="patas-num">
-    <div><b>100</b>peças numeradas por modelo, com o número na etiqueta e no cartão</div>
+    <div><b>100</b>peças em toda a Coleção 01, numeradas de 001 a 100 na etiqueta e no cartão</div>
     {% if ds %}<div><b>{{ brl(ds | min) }}{% if ds | max != ds | min %} a {{ brl(ds | max) }}{% endif %}</b>de cada peça para ações de apoio animal</div>{% endif %}
     <div><b>2 cores</b>de bordado e estampa, em malha pesada e moletom 420 g/m²</div>
     <div><b>Caixa</b>de presente com papel de seda e cartão com a história da campanha</div>
   </div>
+  {{ m.edicao_unica("pdp-premium") }}
   <div class="sec-head" id="pecas"><h2>As peças</h2></div>
   <div class="pgrid">{% for pr in PATAS %}{{ m.prod_card(pr, "colecao-patas") }}{% endfor %}</div>
 </section>

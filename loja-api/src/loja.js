@@ -37,6 +37,24 @@ async function pendentesPorSku(db) {
   return Object.fromEntries(results.map(r => [r.sku, r.q]));
 }
 
+// Coleção 01 Patas que Transformam: edição única de N peças no total (todos os modelos somados).
+export const ehPatas = id => /-patas-/.test(id);
+export const edicaoPatas = cfg => Number(cfg.edicao_patas || 100);
+export const STATUS_VENDIDO = ["pago", "em_producao", "enviado", "entregue"];
+const IN_VENDIDO = STATUS_VENDIDO.map(s => `'${s}'`).join(", ");
+async function vendidasPatas(db) {
+  const r = await db.prepare(`SELECT COALESCE(SUM(CASE WHEN i.produto_id LIKE 'cam-patas-%' THEN i.qtd ELSE 0 END), 0) AS camisetas, COALESCE(SUM(i.qtd), 0) AS pecas
+    FROM pedido_itens i JOIN pedidos p ON p.id = i.pedido_id WHERE i.produto_id LIKE '%-patas-%' AND p.status IN (${IN_VENDIDO})`).first();
+  return { camisetas: Number(r.camisetas), pecas: Number(r.pecas) };
+}
+// Peças ainda livres na edição: total - vendidas - reservadas por pedidos abertos na última hora.
+async function restamPatas(db, cfg) {
+  const { pecas } = await vendidasPatas(db);
+  const r = await db.prepare(`SELECT COALESCE(SUM(i.qtd), 0) q FROM pedido_itens i JOIN pedidos p ON p.id = i.pedido_id
+    WHERE i.produto_id LIKE '%-patas-%' AND p.status = 'aguardando_pagamento' AND p.criado_em >= datetime('now', '-60 minutes')`).first();
+  return Math.max(0, edicaoPatas(cfg) - pecas - Number(r.q));
+}
+
 export function disponibilidade(prod, v, pend, cfg) {
   if (!prod.ativo || !prod.aprovado || !v.ativo) return { disp: "indisponivel", max: 0 };
   const livre = v.estoque - (pend[v.sku] || 0);
@@ -54,10 +72,12 @@ export async function catalogo(env, db) {
   const pend = await pendentesPorSku(db);
   const prods = (await db.prepare("SELECT * FROM produtos ORDER BY ordem, id").all()).results;
   const vars = (await db.prepare("SELECT * FROM variantes").all()).results;
+  const resta = await restamPatas(db, cfg);
+  const comEdicao = (p, d) => !ehPatas(p.id) || d.max === 0 ? d : resta > 0 ? { ...d, max: Math.min(d.max, resta) } : { disp: "esgotado", max: 0 };
   const produtos = prods.map(p => ({
     id: p.id, nome: p.nome, preco: p.preco, prevenda: !!p.prevenda, prazo_dias: p.prazo_dias,
     a_venda: !!(p.ativo && p.aprovado), destaque: !!p.destaque,
-    variantes: vars.filter(v => v.produto_id === p.id).map(v => ({ sku: v.sku, cor: v.cor, tamanho: v.tamanho, ...disponibilidade(p, v, pend, cfg) })),
+    variantes: vars.filter(v => v.produto_id === p.id).map(v => ({ sku: v.sku, cor: v.cor, tamanho: v.tamanho, ...comEdicao(p, disponibilidade(p, v, pend, cfg)) })),
   }));
   const afiliados = (await db.prepare("SELECT * FROM afiliados WHERE ativo = 1 ORDER BY destaque DESC, ordem, nome").all()).results;
   return {
@@ -67,17 +87,11 @@ export async function catalogo(env, db) {
   };
 }
 
-// Contador público da campanha Patas que Transformam: só pedidos com pagamento confirmado contam
-// (pago, em produção, enviado, entregue). Cancelados, reembolsados e não pagos ficam de fora.
-export const STATUS_VENDIDO = ["pago", "em_producao", "enviado", "entregue"];
+// Contador público da campanha (Coleção 01 Patas que Transformam): só pedidos com pagamento confirmado contam.
 export async function campanha(db) {
-  const r = await db.prepare(
-    `SELECT COALESCE(SUM(CASE WHEN i.produto_id LIKE 'cam-patas-%' THEN i.qtd ELSE 0 END), 0) AS camisetas,
-            COALESCE(SUM(i.qtd), 0) AS pecas
-       FROM pedido_itens i JOIN pedidos p ON p.id = i.pedido_id
-      WHERE i.produto_id LIKE '%-patas-%' AND p.status IN (${STATUS_VENDIDO.map(() => "?").join(", ")})`
-  ).bind(...STATUS_VENDIDO).first();
-  return { ok: true, camisetas: Number(r.camisetas), pecas: Number(r.pecas), gerado_em: agoraISO() };
+  const cfg = await lerConfig(db);
+  const v = await vendidasPatas(db);
+  return { ok: true, ...v, edicao: edicaoPatas(cfg), restam: await restamPatas(db, cfg), gerado_em: agoraISO() };
 }
 
 function calcFrete(cfg, subtotal) {
@@ -139,6 +153,12 @@ export async function checkout(env, db, body) {
     itens.push({ sku, produto_id: p.id, nome: p.nome, cor: v.cor, tamanho: v.tamanho, qtd, preco_unit: p.preco, custo_unit: p.custo });
   }
   if (qtdTotal > Number(cfg.max_itens_pedido || 10)) return erro(400, "Limite de peças por pedido atingido.");
+  const qtdPatas = itens.filter(i => ehPatas(i.produto_id)).reduce((s, i) => s + i.qtd, 0);
+  if (qtdPatas) {
+    const resta = await restamPatas(db, cfg);
+    if (qtdPatas > resta) return erro(409, resta ? `A Coleção 01 Patas que Transformam tem só ${edicaoPatas(cfg)} peças e restam ${resta}. Ajuste a quantidade no carrinho.`
+      : `A Coleção 01 Patas que Transformam esgotou: as ${edicaoPatas(cfg)} peças da edição foram vendidas.`, { codigo_erro: "edicao_esgotada", restam: resta });
+  }
   if (modalidade === "prevenda" && !body.aceite_prevenda) return erro(400, "Confirme que leu as condições da pré-venda (prazo, cancelamento e reembolso).", { campos: ["aceite da pré-venda"] });
 
   const subtotal = itens.reduce((s, i) => s + i.preco_unit * i.qtd, 0);
@@ -229,6 +249,11 @@ export async function processarPagamento(env, db, paymentId) {
           await db.prepare("UPDATE pedidos SET alerta = ? WHERE id = ?").bind(`lote de ${i.sku} passou do limite`, pedido.id).run();
       }
       await metrica(db, "venda_pecas", i.produto_id, i.qtd);
+    }
+    if (itens.some(i => ehPatas(i.produto_id))) {
+      const ed = edicaoPatas(await lerConfig(db));
+      if ((await vendidasPatas(db)).pecas > ed)
+        await db.prepare("UPDATE pedidos SET alerta = ? WHERE id = ?").bind(`Coleção 01 passou de ${ed} peças: confirmar com o cliente ou reembolsar`, pedido.id).run();
     }
     await historico(db, pedido.id, antes, "pago", `Mercado Pago ${pg.id} (${pg.payment_type_id || ""})`);
     const p2 = await db.prepare("SELECT * FROM pedidos WHERE id = ?").bind(pedido.id).first();
