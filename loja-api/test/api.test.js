@@ -380,3 +380,28 @@ test("contador da campanha: só camisetas Patas com pagamento confirmado", async
   assert.equal(r.body.pecas - antes.pecas, 4, "inclui o moletom Patas");
   assert.match(r.headers.get("cache-control"), /max-age=60/);
 });
+
+test("Coleção 01 é edição única: o total de peças Patas não passa do limite", async () => {
+  assert.equal((await adm("PUT", "produtos/cam-patas-horizonte", { aprovado: true, ativo: true })).status, 200);
+  const sku = (await db.prepare("SELECT sku FROM variantes WHERE produto_id = 'cam-patas-horizonte' ORDER BY sku LIMIT 1").first()).sku;
+  const ed = n => db.prepare("INSERT INTO config (k, v) VALUES ('edicao_patas', ?) ON CONFLICT (k) DO UPDATE SET v = excluded.v").bind(String(n)).run();
+  await ed(1000);
+  const base = (await j(await req("GET", "/api/campanha"))).body;
+  const ocupadas = 1000 - base.restam; // vendidas + reservadas por pedidos abertos
+  await ed(ocupadas + 2);
+  let c = await j(await req("GET", "/api/campanha"));
+  assert.equal(c.body.edicao, ocupadas + 2); assert.equal(c.body.restam, 2);
+  const cat = await j(await req("GET", "/api/catalogo"));
+  assert.equal(cat.body.produtos.find(p => p.id === "cam-patas-horizonte").variantes[0].max, 2, "catálogo limita ao que resta da edição");
+  const r3 = await j(await req("POST", "/api/checkout", novoCheckout([{ sku, qtd: 3 }])));
+  assert.equal(r3.status, 409); assert.match(r3.body.erro, /restam 2/);
+  const r2 = await j(await req("POST", "/api/checkout", novoCheckout([{ sku, qtd: 2 }])));
+  assert.equal(r2.status, 200, JSON.stringify(r2.body));
+  c = await j(await req("GET", "/api/campanha"));
+  assert.equal(c.body.restam, 0, "pedido aberto reserva as peças");
+  const cat2 = await j(await req("GET", "/api/catalogo"));
+  assert.ok(cat2.body.produtos.find(p => p.id === "cam-patas-horizonte").variantes.every(v => v.disp === "esgotado"), "edição esgotada");
+  const r1 = await j(await req("POST", "/api/checkout", novoCheckout([{ sku, qtd: 1 }])));
+  assert.equal(r1.status, 409); assert.match(r1.body.erro, /esgotou/);
+  await db.prepare("DELETE FROM config WHERE k = 'edicao_patas'").run();
+});

@@ -75,13 +75,13 @@
   const camps = $$("[data-campanha]");
   if (camps.length && P.api) {
     fetch(P.api.replace(/\/$/, "") + "/api/campanha").then(r => r.ok ? r.json() : null).then(d => {
-      if (!d || !d.ok || !Number.isFinite(d.camisetas)) return;
+      if (!d || !d.ok || !Number.isFinite(d.pecas)) return;
       camps.forEach(c => {
-        const meta = Number(c.dataset.meta) || 100, n = d.camisetas;
-        const m = $(".meter", c), bar = $(".meter span", c), txt = $(".meter-n", c);
+        const meta = Number(d.edicao) || Number(c.dataset.meta) || 100, n = d.pecas;
+        const m = $(".meter", c), bar = $(".meter span", c), set = (s, v) => { const el = $(s, c); if (el) el.textContent = v; };
         if (m) m.setAttribute("aria-valuenow", n);
         if (bar) bar.style.width = Math.max(1.5, Math.min(100, n * 100 / meta)) + "%";
-        if (txt) txt.textContent = n;
+        set(".meter-n", n); set(".meter-cam", d.camisetas); set(".meter-resta", Number.isFinite(d.restam) ? d.restam : Math.max(0, meta - n));
       });
     }).catch(() => {});
   }

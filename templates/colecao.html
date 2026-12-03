@@ -10,7 +10,7 @@
   {% set itens = COLECAO | selectattr("tipo", "equalto", tipo) | list %}
   {% if itens %}<div class="sec-head"><h2>{{ nome }}</h2></div><div class="pgrid">{% for pr in itens %}{{ m.prod_card(pr, "colecao-" ~ tipo) }}{% endfor %}</div>{% endif %}
   {% endfor %}
-  {% if PATAS %}<div class="pdp-premium" style="margin-top:28px"><p><b>Coleção premium Patas que Transformam:</b> edição numerada de 100 peças por modelo, malha pesada, bordado em 2 cores e parte de cada peça para ações de apoio animal. <a href="{{ url('colecao/patas-que-transformam') }}">Conhecer a coleção premium</a></p></div>{% endif %}
+  {% if PATAS %}<div class="pdp-premium" style="margin-top:28px"><p><b>Coleção premium Patas que Transformam:</b> edição única de 100 peças numeradas no total (a Coleção 02 terá 200, a 03, 300: as primeiras são as mais raras), malha pesada, bordado em 2 cores e parte de cada peça para ações de apoio animal. <a href="{{ url('colecao/patas-que-transformam') }}">Conhecer a coleção premium</a></p></div>{% endif %}
   {% else %}
   <div class="orig-breve"><h2>A coleção Pet Lover está chegando</h2><p>As peças estão na etapa final de aprovação de arte e amostras. Nenhuma venda está aberta ainda. Deixe seu e-mail e avisamos quando a pré-venda começar.</p></div>
   {{ m.newsletter("inline") }}
