@@ -35,7 +35,9 @@ VIDEOS = load("data/videos.yaml")
 PHOTOS = {p["id"]: p for p in load("data/photos.yaml")}
 FORMATS = {f["id"]: f for f in load("data/formats.yaml")}
 SITE_URL = CFG["site"]["url"].rstrip("/")
-COLECAO = LOJA.carregar_colecao(MODE)          # produtos próprios (só aprovados no site publicado)
+TODOS = LOJA.carregar_colecao(MODE)            # produtos próprios (só aprovados no site publicado)
+COLECAO = [p for p in TODOS if not p["premium"]]   # Pet Lover
+PATAS = [p for p in TODOS if p["premium"]]         # Patas que Transformam (premium)
 AFILIADOS = LOJA.carregar_afiliados(load("data/products.yaml"), CFG, TODAY)
 
 # ---------------------------------------------------------------- utilidades
@@ -235,7 +237,7 @@ def related(a, n=4):
     return pool[:n]
 import hashlib
 env.globals["asset_v"] = hashlib.sha1(b"".join((ROOT / f"static/assets/{f}").read_bytes() for f in ("site.css", "site.js", "loja.css", "loja.js"))).hexdigest()[:10]
-env.globals.update(COLECAO=COLECAO, AFILIADOS=AFILIADOS, LOJA_CATS=LOJA.CATEGORIAS, CAT_LOJA=LOJA.CAT_LOJA, na_categoria=LOJA.na_categoria, brl=LOJA.brl,
+env.globals.update(COLECAO=COLECAO, PATAS=PATAS, AFILIADOS=AFILIADOS, LOJA_CATS=LOJA.CATEGORIAS, CAT_LOJA=LOJA.CAT_LOJA, na_categoria=LOJA.na_categoria, brl=LOJA.brl,
                    loja_cfg={"api": __import__("os").environ.get("PTF_API_URL") or (CFG.get("store") or {}).get("api_url", ""), "whatsapp": (CFG.get("store") or {}).get("whatsapp", "")})
 env.globals["related"] = related
 env.globals["prods"] = lambda ids: [PRODUCTS[i] for i in (ids or []) if i in PRODUCTS]
@@ -312,7 +314,7 @@ def build():
         shutil.rmtree(OUT)
     shutil.copytree(ROOT / "static", OUT)
     # Arte da coleção que ainda não foi aprovada pelo dono não vai para o site publicado.
-    aprovados = {pr["id"] for pr in COLECAO if pr["aprovado"]}
+    aprovados = {pr["id"] for pr in TODOS if pr["aprovado"]}
     for d in (OUT / "colecao").glob("*"):
         if MODE == "prod" and d.is_dir() and d.name not in aprovados:
             shutil.rmtree(d)
@@ -368,9 +370,13 @@ def build():
     # loja: coleção própria, carrinho, checkout, pedido, conta, vitrines de achadinhos, blog e categorias
     render("colecao.html", "colecao", title="Pet Lover: a coleção Por Trás do Focinho",
            description="Camisetas, moletons e bonés originais para quem vive com cães e gatos. Pré-venda com prazo, cancelamento e reembolso claros antes do pagamento.")
-    for pr in COLECAO:
-        render("produto.html", pr["path"], pr=pr, title=f"{pr['nome']} | Coleção Pet Lover", description=pr["descricao"][:158],
+    for pr in TODOS:
+        render("produto.html", pr["path"], pr=pr, title=f"{pr['nome']} | {pr['colecao_nome']}", description=pr["descricao"][:158],
                noindex=not pr["aprovado"])
+    if PATAS:
+        render("colecao-patas.html", "colecao/patas-que-transformam", title="Patas que Transformam: a coleção premium solidária",
+               description="Camisetas, moletom e boné premium em edição numerada de 100 peças. Parte fixa de cada peça vai para ações de apoio animal, com prestação de contas pública.",
+               noindex=not any(p["aprovado"] for p in PATAS))
     for slug, tpl, tit in [("carrinho", "carrinho.html", "Seu carrinho"), ("finalizar", "finalizar.html", "Finalizar pedido"),
                            ("pedido", "pedido.html", "Acompanhar pedido"), ("minha-conta", "conta.html", "Minha conta")]:
         render(tpl, slug, title=tit, description="", noindex=True)
@@ -393,7 +399,7 @@ def build():
     # busca, sitemap, robots, feed, ads.txt
     idx = [{"t": a["title"], "d": a["description"], "c": a["cat"]["short"],
             "u": a["path"], "k": " ".join(a.get("keywords", []))} for a in ARTICLES]
-    idx += [{"t": pr["nome"], "d": pr["conceito"], "c": "Coleção Pet Lover", "u": pr["path"], "k": pr["tipo"] + " roupa camiseta moletom bone"} for pr in COLECAO]
+    idx += [{"t": pr["nome"], "d": pr["conceito"], "c": pr["colecao_nome"], "u": pr["path"], "k": pr["tipo"] + " roupa camiseta moletom bone"} for pr in TODOS]
     idx += [{"t": a["nome"], "d": a["para_quem"], "c": "Achadinho · " + LOJA.CAT_LOJA.get(a["categoria"], {}).get("nome", ""), "u": "achadinhos/" + (a["categoria"] or "cachorros"), "k": a["categoria"] + " " + a["animal"]} for a in AFILIADOS]
     idx += [{"t": c["nome"], "d": c["desc"], "c": "Categoria", "u": "achadinhos/" + c["slug"], "k": "categoria produtos"} for c in LOJA.CATEGORIAS]
     (OUT / "search-index.json").write_text(json.dumps(idx, ensure_ascii=False), encoding="utf-8")
@@ -403,7 +409,9 @@ def build():
     urls += [(p["slug"], TODAY, "0.4") for p in PAGES if not p.get("noindex") and p["slug"] != "index"]
     urls += [("colecao", TODAY, "0.8"), ("ofertas", TODAY, "0.6"), ("categorias", TODAY, "0.5"), ("blog", TODAY, "0.7")]
     urls += [(f"achadinhos/{c['slug']}", TODAY, "0.6") for c in LOJA.CATEGORIAS]
-    urls += [(pr["path"], TODAY, "0.8") for pr in COLECAO if pr["aprovado"]]
+    urls += [(pr["path"], TODAY, "0.8") for pr in TODOS if pr["aprovado"]]
+    if any(p["aprovado"] for p in PATAS):
+        urls += [("colecao/patas-que-transformam", TODAY, "0.8")]
     sm = ['<?xml version="1.0" encoding="UTF-8"?>',
           '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">']
     sm += [f"<url><loc>{abs_url(u)}</loc><lastmod>{d.isoformat()}</lastmod><priority>{p}</priority></url>"

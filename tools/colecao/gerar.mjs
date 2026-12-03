@@ -18,8 +18,13 @@ const COLORS = {
   'areia':     { nome: 'Areia',     hex: '#D8C6A5', malha: 'clara' },
   'oliva':     { nome: 'Oliva',     hex: '#565A3B', malha: 'escura' },
   'chumbo':    { nome: 'Chumbo',    hex: '#46484C', malha: 'escura' },
+  // coleção premium Patas que Transformam
+  'floresta':  { nome: 'Verde floresta', hex: '#1F3A2E', malha: 'escura' },
+  'vinho':     { nome: 'Vinho',     hex: '#5A1F2B', malha: 'escura' },
+  'cru':       { nome: 'Cru',       hex: '#EFE6D2', malha: 'clara' },
 };
 const INK = { clara: '#4A3426', escura: '#F3E7D3' }; // café / creme
+const ACC = { clara: '#B5532F', escura: '#F4A62A' }; // 2ª cor da linha premium: terracota / âmbar
 
 // arte por lado: { a: nome da arte, cm: largura real, tec: 'bordado'|'silk', pos, extra?: proposta fora da ficha }
 const ITEMS = [
@@ -54,6 +59,19 @@ const ITEMS = [
   { id: 'bone-orelhas', tipo: 'bone', cores: ['chumbo', 'areia'], lados: {
     frente: { a: 'orelhas', cm: 6, tec: 'bordado', pos: 'bone-frente' },
     lateral: { a: 'focinho-mini', cm: 2.5, tec: 'bordado', pos: 'bone-lateral', extra: true } } },
+  // ---------------- PATAS QUE TRANSFORMAM (premium, 2 cores, edição numerada)
+  { id: 'cam-patas-horizonte', colecao: 'patas', tipo: 'camiseta', cores: ['cru', 'floresta'], lados: {
+    frente: { a: 'selo-patas', cm: 7, tec: 'bordado', pos: 'peito-esq' },
+    costas: { a: 'horizonte', cm: 28, tec: 'silk', pos: 'costas-centro' } } },
+  { id: 'cam-patas-recomeco', colecao: 'patas', tipo: 'camiseta', cores: ['vinho', 'cru'], lados: {
+    frente: { a: 'trilha', cm: 11, tec: 'bordado', pos: 'peito-trilha' },
+    costas: { a: 'recomeco', cm: 22, tec: 'silk', pos: 'costas-centro' } } },
+  { id: 'mol-patas-transformam', colecao: 'patas', tipo: 'moletom', cores: ['floresta', 'vinho'], lados: {
+    frente: { a: 'selo-patas', cm: 9, tec: 'bordado', pos: 'peito-esq' },
+    costas: { a: 'selo-grande', cm: 30, tec: 'silk', pos: 'costas-centro' } } },
+  { id: 'bone-patas-selo', colecao: 'patas', tipo: 'bone', cores: ['floresta', 'cru'], lados: {
+    frente: { a: 'selo-patas', cm: 6, tec: 'bordado', pos: 'bone-frente' },
+    lateral: { a: 'focinho-mini', cm: 2.5, tec: 'bordado', pos: 'bone-lateral' } } },
 ];
 
 // ------------------------------------------------------------------ utilidades
@@ -140,6 +158,65 @@ const ICONS = {
     line(k, 2.8, 'M-10 -6Q-6 -3 -2 -6M2 -6Q6 -3 10 -6') + `<path fill="${k}" d="M-6 8C-6 4 6 4 6 8C6 12 2 14 0 14C-2 14 -6 12 -6 8Z"/>`,
 };
 
+// PATA — almofada + 4 dedos, centro 0,0, caixa ~ -14..14
+const pata = (c, x, y, rot = 0, sc = 1) => `<g transform="translate(${x} ${y}) rotate(${rot}) scale(${sc})" fill="${c}">` +
+  `<path d="M0 2C6 2 11 6 11 11C11 15 7 16 4 15C2 14.5 -2 14.5 -4 15C-7 16 -11 15 -11 11C-11 6 -6 2 0 2Z"/>` +
+  `<ellipse cx="-10" cy="-3" rx="3.6" ry="4.6" transform="rotate(-20 -10 -3)"/><ellipse cx="-4" cy="-9" rx="3.8" ry="4.9" transform="rotate(-6 -4 -9)"/>` +
+  `<ellipse cx="4" cy="-9" rx="3.8" ry="4.9" transform="rotate(6 4 -9)"/><ellipse cx="10" cy="-3" rx="3.6" ry="4.6" transform="rotate(20 10 -3)"/></g>`;
+// SELO PATAS QUE TRANSFORMAM — anel com texto circular e o focinho na 2ª cor. Caixa 120 x 120.
+function seloPatas(k, a, id = 'anel') {
+  return `<circle cx="60" cy="60" r="57" fill="none" stroke="${k}" stroke-width="3"/>` +
+    `<circle cx="60" cy="60" r="40" fill="none" stroke="${k}" stroke-width="1.8"/>` +
+    `<path id="${id}" d="M60 60m-48 0a48 48 0 1 1 96 0a48 48 0 1 1 -96 0" fill="none"/>` +
+    `<text font-family="${SANS}" font-size="10.5" font-weight="700" letter-spacing="1.6" fill="${k}"><textPath href="#${id}" startOffset="1%">PATAS QUE TRANSFORMAM · COLEÇÃO 01 ·</textPath></text>` +
+    `<g transform="translate(37 34) scale(.46)">${focinho(a)}</g>` +
+    text(60, 88, '01', { serif: true, italic: true, size: 15, weight: 600, ink: k });
+}
+// HORIZONTE — cão e gato de costas olhando o sol nascer. Silhuetas na 1ª cor, sol na 2ª.
+function horizonte(k, a) {
+  let s = `<path d="M84 232A76 76 0 0 1 236 232Z" fill="${a}"/>`;
+  let raios = '';
+  for (let g = 15; g <= 165; g += 15) { const r = (g * Math.PI) / 180, c = Math.cos(r), si = Math.sin(r); raios += `M${n(160 - c * 88)} ${n(232 - si * 88)}L${n(160 - c * 108)} ${n(232 - si * 108)}`; }
+  s += line(a, 4, raios);
+  s += line(k, 3.4, 'M14 232H306');
+  // cão sentado de costas (orelhas caídas, rabo no chão)
+  s += `<path fill="${k}" d="M98 170C86 184 80 208 83 232H153C156 208 150 184 138 170C132 164 104 164 98 170Z"/>` +
+       `<ellipse cx="118" cy="150" rx="18" ry="19" fill="${k}"/>` +
+       `<path fill="${k}" d="M102 138C92 142 89 162 96 172C102 168 105 156 107 145ZM134 138C144 142 147 162 140 172C134 168 131 156 129 145Z"/>` +
+       line(k, 7, 'M86 228C68 230 60 220 66 208');
+  // gato sentado de costas (orelhas pontudas, rabo enrolado)
+  s += `<path fill="${k}" d="M193 186C186 198 184 216 186 232H226C228 216 226 198 219 186C214 181 198 181 193 186Z"/>` +
+       `<ellipse cx="206" cy="174" rx="14" ry="13" fill="${k}"/>` +
+       `<path fill="${k}" d="M193 170L195 151L205 163ZM219 170L217 151L207 163Z"/>` +
+       line(k, 6, 'M224 229C244 232 250 218 242 206');
+  s += text(160, 292, 'Você veste uma ideia.', { serif: true, italic: true, size: 27, weight: 600, len: 270, ink: k });
+  s += text(160, 326, 'E ajuda a transformar uma vida.', { serif: true, italic: true, size: 21, weight: 500, len: 272, ink: k });
+  s += line(a, 2, 'M110 350H210');
+  s += text(160, 376, 'PATAS QUE TRANSFORMAM', { size: 13, weight: 700, len: 210, adjust: 'spacing', ink: k });
+  s += text(160, 394, 'COLEÇÃO 01 · AMOR QUE TRANSFORMA', { size: 9.5, weight: 700, len: 196, adjust: 'spacing', ink: a });
+  return s;
+}
+// TRILHA — quatro pegadas na 2ª cor que chegam numa casinha na 1ª cor. Caixa 230 x 76.
+function trilha(k, a) {
+  return pata(a, 18, 54, 70, .95) + pata(a, 62, 34, 70, .95) + pata(a, 106, 54, 70, .95) + pata(a, 150, 34, 70, .95) +
+    line(k, 3.6, 'M186 66V36L206 18L226 36V66ZM200 66V50H212V66') + line(k, 3, 'M180 70H230');
+}
+// RECOMEÇO — frase em serifa itálica com quatro patas pequenas. Caixa 300 x 156.
+function recomeco(k) {
+  return text(150, 52, 'Todo recomeço', { serif: true, italic: true, size: 48, weight: 600, len: 286, ink: k }) +
+    text(150, 108, 'tem quatro patas.', { serif: true, italic: true, size: 48, weight: 600, len: 292, ink: k }) +
+    pata(k, 102, 138, 90, .7) + pata(k, 134, 132, 90, .7) + pata(k, 166, 138, 90, .7) + pata(k, 198, 132, 90, .7);
+}
+// SELO GRANDE — selo + frase da campanha para as costas do moletom. Caixa 320 x 420.
+function seloGrande(k, a) {
+  return `<g transform="translate(70 0) scale(1.5)">${seloPatas(k, a, 'anel-g')}</g>` +
+    text(160, 236, 'Você veste', { serif: true, italic: true, size: 44, weight: 600, len: 230, ink: k }) +
+    text(160, 284, 'uma ideia.', { serif: true, italic: true, size: 44, weight: 600, len: 214, ink: k }) +
+    text(160, 330, 'E ajuda a transformar uma vida.', { serif: true, italic: true, size: 22, weight: 500, len: 290, ink: a }) +
+    line(k, 2, 'M110 358H210') +
+    text(160, 388, 'POR TRÁS DO FOCINHO', { size: 13, weight: 700, len: 196, adjust: 'spacing', ink: k });
+}
+
 // ------------------------------------------------------------------ artes (vb + desenho)
 const ARTS = {
   'focinho': { vb: [100, 78], titulo: 'Focinho', draw: focinho },
@@ -176,6 +253,11 @@ const ARTS = {
     line(k, 3.4, 'M104 280H196') +                                   // capacho
     text(150, 322, 'O melhor momento do dia', { size: 25, weight: 800, len: 262, ink: k }) +
     text(150, 356, 'é chegar em casa.', { size: 25, weight: 800, len: 192, ink: k }) },
+  'selo-patas': { vb: [120, 120], titulo: 'Selo Patas que Transformam — 2 cores', cores: 2, draw: (k, a) => seloPatas(k, a) },
+  'horizonte': { vb: [320, 290], titulo: 'Horizonte — cão e gato olhando o sol nascer — 2 cores', cores: 2, draw: (k, a) => `<g transform="translate(0 -110)">${horizonte(k, a)}</g>` },
+  'trilha': { vb: [232, 76], titulo: 'Trilha — quatro pegadas que chegam em casa — 2 cores', cores: 2, draw: trilha },
+  'recomeco': { vb: [300, 156], titulo: 'Todo recomeço tem quatro patas.', draw: (k) => recomeco(k) },
+  'selo-grande': { vb: [320, 404], titulo: 'Selo grande com a frase da campanha — 2 cores', cores: 2, draw: seloGrande },
   'linguagem': { vb: [360, 424], titulo: 'Linguagem do afeto — seis gestos de confiança', draw: (k) => {
     let s = text(180, 44, 'Linguagem do afeto', { serif: true, italic: true, size: 34, weight: 500, len: 280, ink: k });
     Object.entries(ICONS).forEach(([cap, fn], i) => {
@@ -189,10 +271,10 @@ const ARTS = {
 };
 
 function artSvg(key, malha) {
-  const A = ARTS[key], ink = INK[malha];
+  const A = ARTS[key], ink = INK[malha], acc = ACC[malha];
   return `<?xml version="1.0" encoding="UTF-8"?>\n<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${A.vb[0]} ${A.vb[1]}" width="${A.vb[0]}" height="${A.vb[1]}">` +
-    `<title>${esc(A.titulo)} — arte para malha ${malha} (tinta ${ink}). PROPOSTA, não é arquivo final de produção.</title>` +
-    A.draw(ink) + `</svg>\n`;
+    `<title>${esc(A.titulo)} — arte para malha ${malha} (tinta ${ink}${A.cores === 2 ? ` + ${acc}` : ''}). PROPOSTA, não é arquivo final de produção.</title>` +
+    A.draw(ink, acc) + `</svg>\n`;
 }
 
 // ------------------------------------------------------------------ peças (mockups 800 x 1000)
@@ -304,7 +386,7 @@ function capSide(t) {
 
 // posição da arte: centro x, topo y (ou centro y), px por cm
 const PLACE = {
-  camiseta: { pxcm: 6.7, dy: 80, 'peito-esq': { cx: 484, cy: 296 }, 'peito-centro': { cx: 400, top: 262 }, 'costas-gola': { cx: 400, top: 212 }, 'costas-centro': { cx: 400, top: 244 } },
+  camiseta: { pxcm: 6.7, dy: 80, 'peito-esq': { cx: 484, cy: 296 }, 'peito-trilha': { cx: 440, cy: 300 }, 'peito-centro': { cx: 400, top: 262 }, 'costas-gola': { cx: 400, top: 212 }, 'costas-centro': { cx: 400, top: 244 } },
   moletom: { pxcm: 5.6, dy: 70, 'peito-esq': { cx: 482, cy: 368 }, 'peito-centro': { cx: 400, top: 420 }, 'costas-gola': { cx: 400, top: 362 }, 'costas-centro': { cx: 400, top: 380 } },
   bone: { pxcm: 17, dy: 0, 'bone-frente': { cx: 400, cy: 476 }, 'bone-lateral': { cx: 456, cy: 516 } },
 };
@@ -316,7 +398,7 @@ function placeArt(tipo, spec, malha) {
   const x = p.cx - w / 2, y = p.top !== undefined ? p.top : p.cy - h / 2;
   const filt = spec.tec === 'bordado' ? ' filter="url(#bordado)"' : ' opacity=".94"';
   // ids únicos para clipPaths internos ao aninhar
-  const body = A.draw(INK[malha]).replace(/id="fresta"/g, 'id="fresta-m"').replace(/url\(#fresta\)/g, 'url(#fresta-m)');
+  const body = A.draw(INK[malha], ACC[malha]).replace(/id="fresta"/g, 'id="fresta-m"').replace(/url\(#fresta\)/g, 'url(#fresta-m)');
   return `<g${filt}><svg x="${n(x)}" y="${n(y)}" width="${n(w)}" height="${n(h)}" viewBox="0 0 ${A.vb[0]} ${A.vb[1]}" overflow="visible">${body}</svg></g>`;
 }
 
@@ -367,11 +449,11 @@ const NOTES = {
 const LADO_NOME = { frente: 'Frente', costas: 'Costas', lateral: 'Lateral' };
 const TIPO_NOME = { camiseta: 'Camiseta', moletom: 'Moletom', bone: 'Boné' };
 
-function writeBoard() {
+function writeBoard(items, arquivo, cab) {
   const col = readCollection();
   const rel = (r) => `../static/colecao/${r}`;
   let sections = '';
-  for (const item of ITEMS) {
+  for (const item of items) {
     const y = col[item.id] || {};
     const mock = item.cores.flatMap((cor) => Object.keys(item.lados).map((lado) =>
       `<figure><img src="${rel(`${item.id}/mockup-${cor}-${lado}.svg`)}" alt="${esc(y.nome)} — ${COLORS[cor].nome}, ${LADO_NOME[lado].toLowerCase()}" loading="lazy" width="800" height="1000"><figcaption>${COLORS[cor].nome} · ${LADO_NOME[lado]}</figcaption></figure>`)).join('');
@@ -379,9 +461,9 @@ function writeBoard() {
       const A = ARTS[s.a];
       const alt = (s.cm * A.vb[1] / A.vb[0]).toFixed(1).replace('.', ',');
       return `<div class="arte"><h4>${LADO_NOME[lado]}${s.extra ? ' <span class="tag">opcional · fora da ficha</span>' : ''}</h4>` +
-        `<p class="spec">${esc(A.titulo)} · ${s.tec === 'bordado' ? 'bordado' : 'silk'} 1 cor · ${String(s.cm).replace('.', ',')} × ${alt} cm</p>` +
-        `<div class="sw"><div class="clara"><img src="${rel(`${item.id}/arte-${lado}-clara.svg`)}" alt="Arte ${lado} para malha clara"><span>malha clara · café #4A3426</span></div>` +
-        `<div class="escura"><img src="${rel(`${item.id}/arte-${lado}-escura.svg`)}" alt="Arte ${lado} para malha escura"><span>malha escura · creme #F3E7D3</span></div></div></div>`;
+        `<p class="spec">${esc(A.titulo)} · ${s.tec === 'bordado' ? 'bordado' : 'silk'} ${A.cores === 2 ? '2 cores' : '1 cor'} · ${String(s.cm).replace('.', ',')} × ${alt} cm</p>` +
+        `<div class="sw"><div class="clara"><img src="${rel(`${item.id}/arte-${lado}-clara.svg`)}" alt="Arte ${lado} para malha clara"><span>malha clara · café #4A3426${A.cores === 2 ? ' + terracota #B5532F' : ''}</span></div>` +
+        `<div class="escura"><img src="${rel(`${item.id}/arte-${lado}-escura.svg`)}" alt="Arte ${lado} para malha escura"><span>malha escura · creme #F3E7D3${A.cores === 2 ? ' + âmbar #F4A62A' : ''}</span></div></div></div>`;
     }).join('');
     const cores = item.cores.map((c) => `<li><i style="background:${COLORS[c].hex}"></i>${COLORS[c].nome} <small>(${COLORS[c].malha})</small></li>`).join('');
     const tam = Array.isArray(y.tamanhos) ? y.tamanhos.join(' · ') : y.tamanhos;
@@ -392,10 +474,10 @@ function writeBoard() {
       `<h3>Mockups</h3><div class="mocks">${mock}</div><h3>Artes (vetor, 1 cor)</h3><div class="artes">${arts}</div>` +
       `<div class="decisao"><strong>Decisão:</strong> ${check}</div></section>`;
   }
-  const toc = ITEMS.map((i) => `<a href="#${i.id}">${esc(col[i.id]?.nome || i.id)}</a>`).join('');
+  const toc = items.map((i) => `<a href="#${i.id}">${esc(col[i.id]?.nome || i.id)}</a>`).join('');
   const html = `<!doctype html>
 <html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Coleção Pet Lover — aprovação</title>
+<title>${cab.titulo} — aprovação</title>
 <style>
 :root{--bg:#F6F2EC;--ink:#2A1D1B;--mut:#6E6258;--line:#DDD4C8;--card:#FFFDF9;--amber:#F4A62A;--warn:#9A3B1E}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 'Atkinson Hyperlegible',Arial,sans-serif}
@@ -428,9 +510,9 @@ figure{margin:0}figure img{width:100%;height:auto;display:block;border-radius:6p
 footer{max-width:1180px;margin:auto;padding:8px 16px 40px;color:var(--mut);font-size:13px}
 @media (max-width:520px){.mocks{grid-template-columns:repeat(2,1fr)}.sw img{height:100px}}
 </style></head><body>
-<div class="top"><div class="w"><span class="alerta">PROPOSTA PARA APROVAÇÃO — nenhum modelo aprovado, nenhum arquivo final de produção</span>
-<h1>Pet Lover — Por Trás do Focinho</h1>
-<p>11 modelos (5 camisetas, 3 moletons, 3 bonés). Frente discreta, costas contam a história. Uma cor de tinta por peça, sem degradê: café #4A3426 em malha clara, creme #F3E7D3 em malha escura.</p></div></div>
+<div class="top"><div class="w"><span class="alerta">${cab.alerta}</span>
+<h1>${cab.titulo}</h1>
+<p>${cab.intro}</p></div></div>
 <main>
 <div class="regras"><strong>Sobre estes arquivos.</strong> Tudo aqui é proposta em vetor (SVG), desenhado do zero. Os textos usam as fontes Fraunces (itálico, assinatura) e Atkinson Hyperlegible (frases) como referência visual; <strong>nos arquivos finais de produção todo texto será convertido em curvas</strong> (o PET LOVER do boné já está desenhado em traço). Regras usadas: bordado com traço ≥ 2,5 mm, vãos ≥ 4 mm e letras ≥ 5 mm de altura; silk/DTF com traço ≥ 1,2 mm. Os mockups são ilustrações de posição e escala, não fotos. Medidas em cm são a largura da arte na peça.</div>
 <nav>${toc}</nav>
@@ -439,7 +521,7 @@ ${sections}
 <footer>Gerado por <code>tools/colecao/gerar.mjs</code> — rode <code>node tools/colecao/gerar.mjs</code> para refazer artes, mockups e esta prancha. As marcações acima não são salvas: anote a decisão e envie.</footer>
 </body></html>
 `;
-  const p = join(ROOT, 'docs', 'colecao-aprovacao.html');
+  const p = join(ROOT, 'docs', arquivo);
   mkdirSync(dirname(p), { recursive: true });
   writeFileSync(p, html, 'utf8');
 }
@@ -486,8 +568,13 @@ for (const item of ITEMS) {
   }
 }
 
-// prancha de aprovação
-writeBoard();
+// pranchas de aprovação (uma por coleção)
+writeBoard(ITEMS.filter((i) => !i.colecao), 'colecao-aprovacao.html', {
+  titulo: 'Pet Lover — Por Trás do Focinho', alerta: 'PROPOSTA PARA APROVAÇÃO — nenhum modelo aprovado, nenhum arquivo final de produção',
+  intro: '11 modelos (5 camisetas, 3 moletons, 3 bonés). Frente discreta, costas contam a história. Uma cor de tinta por peça, sem degradê: café #4A3426 em malha clara, creme #F3E7D3 em malha escura.' });
+writeBoard(ITEMS.filter((i) => i.colecao === 'patas'), 'colecao-patas-aprovacao.html', {
+  titulo: 'Patas que Transformam — Coleção 01 · Amor que Transforma', alerta: 'PROPOSTA PARA APROVAÇÃO — coleção premium, nenhum modelo aprovado',
+  intro: '4 modelos premium (2 camisetas, 1 moletom, 1 boné). Malha pesada, bordado em 2 cores, edição numerada de 100 peças por modelo, caixa de presente e doação fixa por peça para ações de apoio animal. Duas cores de tinta: café #4A3426 + terracota #B5532F em malha clara; creme #F3E7D3 + âmbar #F4A62A em malha escura.' });
 
 let problems = 0;
 const missing = expected.filter((r) => !existsSync(join(OUT, r)));

@@ -24,25 +24,32 @@ def round90(v):
 
 def calc(item):
     t, tx, pp = item["tipo"], P["taxas"], P["por_peca"]
-    linhas = [(f"Peça lisa ({t})", P["base"][t])]
+    premium = item.get("colecao") == "patas"
+    pm = P.get("premium", {}) if premium else {}
+    base = pm["base"][t] if premium else P["base"][t]
+    linhas = [(f"Peça lisa {'premium ' if premium else ''}({t})", base)]
     linhas += [(f"Aplicação: {a.replace('_', ' ')}", P["aplicacao"][a]) for a in P["modelos"][item["id"]]]
-    linhas += [("Embalagem, etiqueta e cartão", pp["embalagem"][t]), ("Frete subsidiado pela loja", pp["frete_subsidio"][t])]
-    if pp["doacao"]:
-        linhas.append(("Doação Patas que Transformam", pp["doacao"]))
-    fixo = sum(v for _, v in linhas)
+    emb = pm["embalagem"][t] if premium else pp["embalagem"][t]
+    linhas += [("Caixa de presente e cartão numerado" if premium else "Embalagem, etiqueta e cartão", emb),
+               ("Frete subsidiado pela loja", pp["frete_subsidio"][t])]
+    custo = sum(v for _, v in linhas)                     # custo da peça (recebe a margem)
+    doacao = pm["doacao"][t] if premium else pp["doacao"]  # repasse integral, sem margem
+    if doacao:
+        linhas.append(("Doação Patas que Transformam (sem margem)", doacao))
+    fixo = custo + doacao
     taxa_pg = tx["mix_pix"] * tx["mp_pix"] + (1 - tx["mix_pix"]) * tx["mp_cartao"]
     var = taxa_pg + tx["imposto"] + tx["perdas_trocas"]
-    bruto = fixo * (1 + tx["markup"]) / (1 - var)
+    bruto = (custo * (1 + tx["markup"]) + doacao) / (1 - var)
     preco = round90(bruto)
     margem = preco * (1 - var) - fixo
-    return dict(linhas=linhas, fixo=fixo, taxa_pg=taxa_pg, var=var, bruto=bruto, preco=preco,
-                margem=margem, margem_pct=margem / preco, sobre_custo=margem / fixo)
+    return dict(linhas=linhas, fixo=fixo, custo=custo, doacao=doacao, taxa_pg=taxa_pg, var=var, bruto=bruto, preco=preco,
+                margem=margem, margem_pct=margem / preco, sobre_custo=margem / custo)
 
 
 def main():
     out, precos = [], {}
     tx = P["taxas"]
-    out += ["# Precificação da coleção PET LOVER", "",
+    out += ["# Precificação das coleções Pet Lover e Patas que Transformam", "",
             "Gerado por `tools/precificacao.py` a partir de `data/pricing.yaml`. **Custos de peça, aplicação e embalagem são estimativas ainda não cotadas**: troque pelos valores dos fornecedores e rode o script de novo.", "",
             "## Fórmula", "",
             "`preço = custos fixos da peça × (1 + margem sobre o custo) ÷ (1 − taxas sobre a venda)`, arredondado para cima em ,90.", "",
@@ -50,12 +57,13 @@ def main():
             f"- Imposto sobre a venda: {pct(tx['imposto'])} (Simples, faixa inicial; confirmar com o contador).",
             f"- Reserva para trocas e defeitos: {pct(tx['perdas_trocas'])}.",
             f"- Margem sobre o custo: {pct(tx['markup'])} (decisão do dono em 03/12/2026). Depois de pagar taxas, imposto e trocas, cada peça deixa de sobra pelo menos o próprio custo (paga anúncio, fotos, amostras, estrutura e lucro).",
-            "- Frete: o cliente paga o frete do checkout; a loja ainda absorve a parte indicada por peça (frete subsidiado).", "",
+            "- Frete: o cliente paga o frete do checkout; a loja ainda absorve a parte indicada por peça (frete subsidiado).",
+            "- Patas que Transformam (premium): peça e embalagem premium; a doação por peça entra no preço sem margem (a loja não lucra sobre a doação).", "",
             "## Resumo", "", "| Modelo | Custo fixo | Preço calculado | Preço sugerido | Sobra por peça | Sobre o custo | Sobre o preço |", "|---|---:|---:|---:|---:|---:|---:|"]
     detalhes = []
     for it in C["items"]:
         r = calc(it)
-        precos[it["id"]] = {"preco": round(r["preco"], 2), "custo": round(r["fixo"], 2)}
+        precos[it["id"]] = {"preco": round(r["preco"], 2), "custo": round(r["fixo"], 2), "doacao": round(r["doacao"], 2)}
         out.append(f"| {it['nome']} | {brl(r['fixo'])} | {brl(r['bruto'])} | **{brl(r['preco'])}** | {brl(r['margem'])} | {pct(r['sobre_custo'])} | {pct(r['margem_pct'])} |")
         detalhes += [f"### {it['nome']}", "", "| Item | Valor |", "|---|---:|"]
         detalhes += [f"| {n} | {brl(v)} |" for n, v in r["linhas"]]

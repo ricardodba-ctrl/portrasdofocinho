@@ -50,7 +50,12 @@ def carregar_colecao(mode):
                  prazo_dias=it.get("prazo_dias", col["defaults"]["prazo_dias"]),
                  preco=precos.get(it["id"], {}).get("preco"),
                  tipo_nome={"camiseta": "Camiseta", "moletom": "Moletom", "bone": "Boné"}[it["tipo"]],
-                 path=f"colecao/{it['id']}")
+                 path=f"colecao/{it['id']}",
+                 colecao=it.get("colecao", "pet-lover"),
+                 colecao_nome="Patas que Transformam" if it.get("colecao") == "patas" else "Coleção Pet Lover",
+                 premium=it.get("colecao") == "patas",
+                 doacao=precos.get(it["id"], {}).get("doacao", 0),
+                 edicao=it.get("edicao"))
         p["capa"] = next((v[0][1] for v in imgs.values() if v), None)
         out.append(p)
     return out

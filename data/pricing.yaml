@@ -30,6 +30,10 @@ aplicacao:                   # custo por aplicação (ESTIMATIVA, cotar; bordado
   bordado_lateral: 5.00      # até 3 cm
   silk_pequeno: 6.00         # até 10 cm (DTF em tiragem pequena)
   silk_grande: 14.00         # até 30 cm (DTF em tiragem pequena)
+  bordado_2cores_pequeno: 14.00  # premium: até 7 cm, 2 cores de linha
+  bordado_2cores_medio: 20.00    # premium: até 12 cm, 2 cores de linha
+  silk_2cores_grande: 22.00      # premium: até 30 cm, 2 cores
+  etiqueta_numerada: 3.00        # premium: etiqueta interna bordada com o número da peça (1 a 100)
 
 modelos:                     # aplicações de cada modelo (ver tecnica em data/collection.yaml)
   cam-focinho:          [bordado_pequeno, silk_pequeno]
@@ -43,3 +47,18 @@ modelos:                     # aplicações de cada modelo (ver tecnica em data/
   bone-focinho:         [bordado_pequeno]
   bone-pet-lover:       [bordado_medio, bordado_lateral]
   bone-orelhas:         [bordado_pequeno]
+  cam-patas-horizonte:  [bordado_2cores_pequeno, silk_2cores_grande, etiqueta_numerada]
+  cam-patas-recomeco:   [bordado_2cores_medio, silk_grande, etiqueta_numerada]
+  mol-patas-transformam: [bordado_2cores_medio, silk_2cores_grande, etiqueta_numerada]
+  bone-patas-selo:      [bordado_2cores_pequeno, bordado_lateral, etiqueta_numerada]
+
+# ---------------------------------------------------------------- PATAS QUE TRANSFORMAM (premium, solidária)
+# PROPOSTA de 03/12/2026 (ESTIMATIVAS, cotar). Usada para os itens com colecao: patas em data/collection.yaml.
+premium:
+  base:                      # peça lisa premium no atacado
+    camiseta: 45.00          # malha pesada 240 g/m², algodão penteado, boxy, toque amaciado
+    moletom: 120.00          # canguru 420 g/m², capuz forrado
+    bone: 35.00              # 6 gomos em veludo cotelê, fecho de metal
+  embalagem: {camiseta: 12.00, moletom: 14.00, bone: 9.00}   # caixa de presente, papel de seda, cartão numerado
+  doacao: {camiseta: 20.00, moletom: 35.00, bone: 15.00}      # R$ por peça para ações de apoio animal
+  # A doação entra no preço SEM margem: a loja não lucra sobre a doação.
