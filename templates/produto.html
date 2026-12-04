@@ -21,7 +21,7 @@
       <p class="pdp-conceito">{{ pr.conceito }}</p>
       {% if pr.premium %}<div class="pdp-premium">
         <p><b>Edição única numerada:</b> a Coleção 01 tem só {{ pr.edicao or 100 }} peças no total, somando todos os modelos. Cada uma leva o número bordado na etiqueta interna e cartão numerado na caixa de presente. Quando acabar, não volta: a Coleção 02 terá 200 peças, a 03, 300, e as primeiras coleções são as mais raras.</p>
-        {% if pr.doacao %}<p><b>{{ brl(pr.doacao) }} desta peça vão para ações de apoio animal</b> do Patas que Transformam, com prestação de contas pública. <a href="{{ url('patas-que-transformam') }}">Conheça o projeto</a>.</p>{% endif %}
+        {% if pr.doacao %}<p><b>{{ brl(pr.doacao) }} desta peça vão para ações de apoio animal</b> no estado que mais comprar a Coleção 01: lá, ajudamos as ONGs e os cuidadores com mais animais, com prestação de contas pública. <a href="{{ url('patas-que-transformam') }}">Conheça o projeto</a>.</p>{% endif %}
       </div>{% endif %}
       <form class="pdp-form" novalidate>
         <fieldset><legend>Cor: <b data-cor-nome>{{ pr.cores[0].nome }}</b></legend>

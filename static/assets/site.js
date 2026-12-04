@@ -81,6 +81,12 @@
         const m = $(".meter", c), bar = $(".meter span", c), set = (s, v) => { const el = $(s, c); if (el) el.textContent = v; };
         if (m) m.setAttribute("aria-valuenow", n);
         if (bar) bar.style.width = Math.max(1.5, Math.min(100, n * 100 / meta)) + "%";
+        const pl = $("[data-placar]", c), rs = Array.isArray(d.regioes) ? d.regioes.slice(0, 5) : [];
+        if (pl && rs.length) {
+          const topo = rs[0].pecas || 1;
+          $(".placar-lista", pl).innerHTML = rs.map((r, i) => '<li><b>' + esc(r.uf) + '</b><span class="barra"><span style="width:' + Math.max(4, r.pecas * 100 / topo) + '%"></span></span>' + r.pecas + (r.pecas === 1 ? ' peça' : ' peças') + (i === 0 ? ' · na frente' : '') + '</li>').join("");
+          const vz = $(".placar-vazio", pl); if (vz) vz.hidden = true;
+        }
         set(".meter-n", n); set(".meter-cam", d.camisetas); set(".meter-resta", Number.isFinite(d.restam) ? d.restam : Math.max(0, meta - n));
       });
     }).catch(() => {});

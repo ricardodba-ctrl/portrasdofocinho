@@ -219,6 +219,12 @@ p{margin:0 0 1em}
 .meter{height:16px;border-radius:999px;background:rgba(0,0,0,.18);overflow:hidden}
 .meter span{display:block;height:100%;background:var(--amber);border-radius:999px}
 .meter-txt{margin:10px 0 4px;font-size:16px}
+.placar{margin:12px 0}.placar h4{font-size:15px;margin:0 0 6px}
+.placar-lista{list-style:none;margin:0;padding:0;display:grid;gap:4px}
+.placar-lista li{display:flex;gap:10px;align-items:center;font-size:15px}
+.placar-lista li b{min-width:2.4em}.placar-lista .barra{flex:1;height:8px;border-radius:999px;background:rgba(0,0,0,.12);overflow:hidden}
+.placar-lista .barra span{display:block;height:100%;background:var(--amber)}
+.placar-lista li:first-child{font-weight:700}
 .patas .small{color:rgba(255,255,255,.85)}
 .store{display:grid;grid-template-columns:minmax(0,180px) minmax(0,1fr);gap:20px;align-items:center;background:var(--bg);color:var(--ink);border-radius:var(--r);padding:20px}
 .store-art{display:block;transition:transform .15s}.store-art:hover{transform:scale(1.04)}
