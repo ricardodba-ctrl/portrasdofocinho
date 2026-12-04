@@ -2,6 +2,7 @@
 import { json, erro, hmacHex, iguaisSeguro, limpa, agoraISO, esc } from "./util.js";
 import { STATUS_TEXTO, historico, cancelarOuReembolsar, processarPagamento, lerConfig } from "./loja.js";
 import { enviarEmail, emailStatus, emailFilaDisponivel } from "./email.js";
+import { resumoEcossistema, redes, salvarRede, salvarCampanha } from "./ecossistema.js";
 
 const COOKIE = "ptf_adm";
 const SESSAO_HORAS = 12;
@@ -66,6 +67,20 @@ export async function rotaAdmin(env, db, req, partes) {
       cliques_afiliados: met.filter(x => x.tipo === "click_oferta").slice(0, 20),
       funil: { view_item: views, add_to_cart: soma("add_to_cart"), begin_checkout: checkouts, pedidos_pagos: v.pedidos },
     });
+  }
+
+  // ------------------------------------------------ ecossistema (site, campanhas, loja, redes)
+  if (rec === "ecossistema" && m === "GET") {
+    const dias = Math.min(365, Math.max(1, Number(new URL(req.url).searchParams.get("dias")) || 30));
+    return json({ ok: true, ...(await resumoEcossistema(env, db, dias)) });
+  }
+  if (rec === "redes") {
+    if (m === "GET") return json({ ok: true, ...(await redes(env, db)) });
+    if (m === "POST") return salvarRede(db, body);
+  }
+  if (rec === "campanhas") {
+    if (m === "POST" && !id) return salvarCampanha(db, null, body);
+    if (m === "PUT" && id) return salvarCampanha(db, id, body);
   }
 
   // ------------------------------------------------ pedidos
@@ -226,5 +241,7 @@ export function integracoes(env) {
     webhook_assinatura: env.MP_WEBHOOK_SECRET ? "configurada" : "falta MP_WEBHOOK_SECRET (webhooks serão recusados)",
     email: env.BREVO_API_KEY && env.EMAIL_REMETENTE ? "configurado" : "falta BREVO_API_KEY e/ou EMAIL_REMETENTE (e-mails não são enviados)",
     publicar_site: env.GITHUB_TOKEN ? "configurado" : "desligado (build diário continua)",
+    youtube: env.YOUTUBE_API_KEY ? "configurado (YouTube Data API)" : "feed público (inscritos aproximados; configure YOUTUBE_API_KEY para números exatos)",
+    instagram_facebook: env.META_TOKEN ? "configurado (Graph API)" : "desligado (configure META_TOKEN; até lá, seguidores informados à mão)",
   };
 }

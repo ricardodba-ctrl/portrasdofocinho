@@ -3,6 +3,7 @@ import { json, erro, limpa } from "./util.js";
 import { catalogo, campanha, checkout, webhookMercadoPago, verPedido, cancelarPedido, entrarNaFila, metrica, expirarPendentes, reenviarLink } from "./loja.js";
 import { autenticado, login, logout, rotaAdmin, integracoes } from "./admin.js";
 import { paginaGestao } from "./gestao.js";
+import { registrarEvento } from "./ecossistema.js";
 
 const METRICAS_OK = new Set(["view_item", "click_oferta", "add_to_cart", "begin_checkout", "view_cart"]);
 
@@ -44,6 +45,7 @@ async function rotear(req, env) {
     if (m === "POST" && partes[3] === "cancelar") { const b = await req.json().catch(() => ({})); return cancelarPedido(env, db, partes[2], b.t); }
   }
   if (r === "fila" && m === "POST") return entrarNaFila(env, db, await req.json().catch(() => ({})));
+  if (r === "ev" && m === "POST") return registrarEvento(env, db, req);
   if (r === "metricas" && m === "POST") {
     const b = await req.json().catch(() => ({}));
     if (!METRICAS_OK.has(b.tipo)) return erro(400, "tipo inválido");

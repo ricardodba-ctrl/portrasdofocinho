@@ -21,6 +21,9 @@ MP_AMBIENTE = "producao"                                  # producao desde 03/12
 EMAIL_REMETENTE = "loja@portrasdofocinho.com"                # remetente no Brevo (dominio autenticado)
 EMAIL_RESPOSTA = "contato@portrasdofocinho.com"
 GITHUB_REPO = "ricardodba-ctrl/portrasdofocinho"
+YT_CHANNEL_ID = "UChkO9tLpTVU3cuWNKCF1kAQ"                  # @portrasdofocinho (painel do ecossistema)
+META_PAGE_ID = "1501861749676151"                            # página do Facebook Por Trás do Focinho
+META_IG_ID = "17841456478204898"                             # Instagram @portrasdofocinho.oficial
 
 [[d1_databases]]
 binding = "DB"

@@ -9,6 +9,29 @@
   const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
   const link = p => P.mode === "prod" ? "/" + p + "/" : P.root + p + "/index.html";
 
+  /* contagem própria para o painel de gestão: sem cookie, sem identificador, só contadores por dia.
+     A origem da visita só fica guardada (na sessão do navegador) se a pessoa aceitou todos os cookies. */
+  const EV = P.api && P.mode === "prod" ? P.api.replace(/\/$/, "") + "/api/ev" : "";
+  const sess = { get(k) { try { return sessionStorage.getItem(k); } catch (e) { return null; } }, set(k, v) { try { sessionStorage.setItem(k, v); } catch (e) {} } };
+  const consentiu = () => store.get("ptf-consent") === "all";
+  const qs0 = new URLSearchParams(location.search);
+  const refHost = (() => { try { return document.referrer ? new URL(document.referrer).hostname.replace(/^(www|m|l|lm|mobile)\./, "") : ""; } catch (e) { return ""; } })();
+  const interno = refHost && refHost === location.hostname.replace(/^www\./, "");
+  const nomeRef = h => { const m = h.match(/youtube|youtu|instagram|facebook|google|bing|duckduckgo|yahoo|whatsapp|tiktok|pinterest|twitter|linkedin|mercadolivre|amazon/); return m ? (m[0] === "youtu" ? "youtube" : m[0]) : h.split(".")[0]; };
+  const entrada = qs0.get("utm_source") || qs0.get("gclid") || !interno;
+  const origemAgora = qs0.get("utm_source") ? { o: qs0.get("utm_source"), m: qs0.get("utm_medium") || "", c: qs0.get("utm_campaign") || "" }
+    : qs0.get("gclid") ? { o: "google", m: "cpc", c: qs0.get("utm_campaign") || "" }
+    : refHost && !interno ? { o: nomeRef(refHost), m: "referral", c: "" } : { o: "direto", m: "", c: "" };
+  if (entrada && consentiu()) sess.set("ptf-org", JSON.stringify(origemAgora));
+  const origemSessao = () => { if (entrada) return origemAgora; try { return JSON.parse(sess.get("ptf-org")) || { o: "nao-informado" }; } catch (e) { return { o: "nao-informado" }; } };
+  const ev = (t, extra) => {
+    if (!EV || navigator.webdriver) return;
+    const a = origemSessao(), body = JSON.stringify({ t, o: a.o, m: a.m, c: a.c, p: location.pathname, ...(extra || {}) });
+    try { if (navigator.sendBeacon) navigator.sendBeacon(EV, new Blob([body], { type: "text/plain" })); else fetch(EV, { method: "POST", body, keepalive: true, mode: "no-cors" }); } catch (e) {}
+  };
+  if (entrada) ev("visita");
+  ev("pagina");
+
   /* menu mobile */
   const tog = $(".nav-toggle"), menu = $("#menu");
   if (tog) tog.addEventListener("click", () => { const o = menu.classList.toggle("open"); tog.setAttribute("aria-expanded", o); });
@@ -67,7 +90,7 @@
       await fetch(action, { method: "POST", body, mode: "no-cors" });
       const end = email.value.replace(/[<>&"]/g, "");
       msg.innerHTML = '<b>Quase lá!</b> Enviamos um e-mail de <b>Por Trás do Focinho</b> para ' + end + '. Clique em <b>“Confirmar e receber o guia”</b> e o PDF chega em seguida. Não achou? Olhe em Promoções ou Spam. Enquanto isso, <a href="' + P.guide + '">leia o guia on-line</a>.';
-      track("generate_lead", { method: "newsletter" }); f.reset();
+      track("generate_lead", { method: "newsletter" }); ev("lead"); f.reset();
     } catch (err) { msg.textContent = "Não conseguimos enviar agora. Verifique sua conexão e tente de novo."; }
   }));
 
@@ -95,7 +118,7 @@
   /* cliques em afiliados e compartilhamento -> GA4 */
   document.addEventListener("click", e => {
     const a = e.target.closest("[data-aff]");
-    if (a) { const [item, store_] = a.dataset.aff.split("|"); track("affiliate_click", { item_id: item, store: store_, page: location.pathname, posicao: a.dataset.affPos || "lista" }); }
+    if (a) { const [item, store_] = a.dataset.aff.split("|"); track("affiliate_click", { item_id: item, store: store_, page: location.pathname, posicao: a.dataset.affPos || "lista" }); ev("clique", { i: item, l: store_ }); }
     const s = e.target.closest("[data-share]"); if (s) track("share", { method: s.dataset.share });
   });
   $$(".copy").forEach(b => b.addEventListener("click", async () => {
