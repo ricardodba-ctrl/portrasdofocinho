@@ -363,15 +363,15 @@ test("preferência leva CPF, telefone e endereço do comprador (Mercado Pago nã
 test("contador da campanha: só camisetas Patas com pagamento confirmado", async () => {
   const antes = (await j(await req("GET", "/api/campanha"))).body;
   assert.equal(antes.ok, true);
-  const novo = async (status, itens) => {
+  const novo = async (status, itens, uf = "SP") => {
     const c = "PTF-CMP" + Math.random().toString(36).slice(2, 8).toUpperCase();
-    const { meta } = await db.prepare(`INSERT INTO pedidos (codigo, token, idem_key, status, modalidade, nome, email, subtotal, frete, total, aceite_termos_em)
-      VALUES (?, 't', ?, ?, 'prevenda', 'Teste', 't@example.com', 0, 0, 0, datetime('now'))`).bind(c, c, status).run();
+    const { meta } = await db.prepare(`INSERT INTO pedidos (codigo, token, idem_key, status, modalidade, nome, email, endereco, subtotal, frete, total, aceite_termos_em)
+      VALUES (?, 't', ?, ?, 'prevenda', 'Teste', 't@example.com', ?, 0, 0, 0, datetime('now'))`).bind(c, c, status, JSON.stringify({ uf })).run();
     for (const [produto, qtd] of itens) await db.prepare(`INSERT INTO pedido_itens (pedido_id, sku, produto_id, nome, cor, tamanho, qtd, preco_unit)
       VALUES (?, ?, ?, 'x', 'x', 'M', ?, 100)`).bind(meta.last_row_id, produto + "-x-m", produto, qtd).run();
   };
   await novo("pago", [["cam-patas-horizonte", 2], ["mol-patas-transformam", 1], ["cam-focinho", 5]]);
-  await novo("entregue", [["cam-patas-recomeco", 1]]);
+  await novo("entregue", [["cam-patas-recomeco", 1]], "mg");
   await novo("aguardando_pagamento", [["cam-patas-horizonte", 3]]);
   await novo("reembolsado", [["cam-patas-recomeco", 4]]);
   const r = await j(await req("GET", "/api/campanha"));
@@ -379,6 +379,8 @@ test("contador da campanha: só camisetas Patas com pagamento confirmado", async
   assert.equal(r.body.camisetas - antes.camisetas, 3, "2 + 1 camisetas Patas pagas; Pet Lover, não pagas e reembolsadas ficam de fora");
   assert.equal(r.body.pecas - antes.pecas, 4, "inclui o moletom Patas");
   assert.match(r.headers.get("cache-control"), /max-age=60/);
+  assert.deepEqual(r.body.regioes.slice(0, 2), [{ uf: "SP", pecas: 3 }, { uf: "MG", pecas: 1 }], "placar por estado: só peças Patas pagas, sigla em maiúscula");
+  assert.ok(!JSON.stringify(r.body).includes("example.com"), "placar não expõe dados de cliente");
 });
 
 test("Coleção 01 é edição única: o total de peças Patas não passa do limite", async () => {

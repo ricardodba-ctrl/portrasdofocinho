@@ -93,6 +93,10 @@
 <p class="{{ classe }}"><b>Edição única de {{ cfg.store.campaign_goal }} peças numeradas</b>, somando todos os modelos. Quando acabarem, a Coleção 01 não volta. A Coleção 02 terá 200 peças, a 03 terá 300, e assim por diante: cada coleção nova é maior, e as primeiras são as mais raras.</p>
 {%- endmacro %}
 
+{% macro regra_doacao(classe="small") -%}
+<p class="{{ classe }}"><b>Para onde vai a doação:</b> A doação das 100 peças vai para o <b>estado que mais comprar</b> a Coleção 01 até ela esgotar (conta o estado do endereço de entrega; no empate, vence quem chegou primeiro ao número). Nesse estado, selecionamos ONGs e cuidadores de animais e ajudamos quem cuida de mais animais. A escolha e o comprovante de cada repasse são publicados na página do projeto.</p>
+{%- endmacro %}
+
 {% macro campaign() -%}
 {% set s = cfg.store %}{% set pct = (s.campaign_sold * 100 / s.campaign_goal) | round(1) %}
 <section class="campaign" data-campanha data-meta="{{ s.campaign_goal }}">
@@ -100,6 +104,8 @@
   <div class="meter" role="meter" aria-valuemin="0" aria-valuemax="{{ s.campaign_goal }}" aria-valuenow="{{ s.campaign_sold }}" aria-label="Peças vendidas da Coleção 01"><span style="width:{{ [pct, 1.5] | max }}%"></span></div>
   <p class="meter-txt"><b class="meter-n">{{ s.campaign_sold }}</b> de {{ s.campaign_goal }} peças vendidas · <b class="meter-cam">{{ s.campaign_shirts or 0 }}</b> camisetas · restam <b class="meter-resta">{{ s.campaign_goal - s.campaign_sold }}</b></p>
   {% if PATAS %}{% set ds = PATAS | map(attribute="doacao") | select | list %}<p class="small">De cada peça, {{ brl(ds | min) }} a {{ brl(ds | max) }} vão para ações de apoio animal (R$ 20 por camiseta, R$ 35 pelo moletom, R$ 15 pelo boné), sem margem da loja.</p>{% endif %}
+  {{ regra_doacao() }}
+  <div class="placar" data-placar><h4>Placar por estado</h4><ol class="placar-lista"></ol><p class="small placar-vazio">Nenhuma peça vendida ainda: o primeiro estado a comprar sai na frente.</p></div>
   {{ edicao_unica() }}
   <p class="small">O contador é atualizado a cada venda confirmada. A prestação de contas de cada real destinado fica pública na página do projeto.</p>
 </section>

@@ -91,7 +91,17 @@ export async function catalogo(env, db) {
 export async function campanha(db) {
   const cfg = await lerConfig(db);
   const v = await vendidasPatas(db);
-  return { ok: true, ...v, edicao: edicaoPatas(cfg), restam: await restamPatas(db, cfg), gerado_em: agoraISO() };
+  return { ok: true, ...v, edicao: edicaoPatas(cfg), restam: await restamPatas(db, cfg), regioes: await placarRegioes(db).catch(e => { console.error("placar", e?.message || e); return []; }), gerado_em: agoraISO() };
+}
+
+// Regra da doação: o estado (UF do endereço de entrega) com mais peças Patas pagas leva a doação da edição.
+// Empate: vence quem chegou primeiro ao número (a última venda que o levou até lá foi mais cedo).
+// Só a sigla do estado e a contagem saem daqui; nenhum dado de cliente.
+async function placarRegioes(db) {
+  const { results } = await db.prepare(`SELECT UPPER(json_extract(p.endereco, '$.uf')) AS uf, SUM(i.qtd) AS pecas, MAX(COALESCE(p.pago_em, p.criado_em)) AS ultima
+    FROM pedido_itens i JOIN pedidos p ON p.id = i.pedido_id
+    WHERE i.produto_id LIKE '%-patas-%' AND p.status IN (${IN_VENDIDO}) GROUP BY uf ORDER BY pecas DESC, ultima ASC`).all();
+  return results.filter(r => /^[A-Z]{2}$/.test(r.uf || "")).map(r => ({ uf: r.uf, pecas: Number(r.pecas) }));
 }
 
 function calcFrete(cfg, subtotal) {
