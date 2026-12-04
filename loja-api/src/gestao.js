@@ -173,7 +173,7 @@ async function ecossistema(){const d=$("#edias")?.value||30;const r=await api("e
  <div class="kpi" id="k-yt"><small>YouTube · inscritos</small><b>…</b><small>&nbsp;</small></div><div class="kpi" id="k-ig"><small>Instagram · seguidores</small><b>…</b><small>&nbsp;</small></div><div class="kpi" id="k-fb"><small>Facebook · seguidores</small><b>…</b><small>&nbsp;</small></div></div>
  <div class="card" style="margin-top:16px"><h3>Visitas por dia</h3>\${grafico(r.serie)}</div>
  <div class="card"><h3>De onde vêm as visitas</h3>\${tab(["Canal","Visitas","Cliques em produtos","Inscrições","Pedidos","Faturamento"],r.canais.map(c=>[c.canal,nf(c.visitas),nf(c.cliques),nf(c.leads),nf(c.pedidos),brl(c.faturamento)]))}</div>
- <div class="card"><div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;align-items:center"><h3 style="margin:0">Campanhas</h3><button class="btn sec" id="ncamp">Nova campanha</button></div>
+ <div class="card"><div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;align-items:center"><h3 style="margin:0">Campanhas</h3><span><button class="btn sec" id="pads" title="Abre 30 minutos para o script do Google Ads se conectar sozinho">Conectar Google Ads</button> <button class="btn sec" id="ncamp">Nova campanha</button></span></div><p class="msg" id="pamsg"></p>
  <p class="muted">O gasto vem do painel do anúncio (atualize aqui). Visitas, inscrições e pedidos vêm da contagem própria pela utm_campaign do link.</p>
  <div class="wrap"><table><tr><th>Campanha</th><th>Período</th><th>Verba</th><th>Gasto</th><th>Visitas</th><th>Inscrições</th><th>Custo por inscrição</th><th>Pedidos</th><th></th></tr>
  \${r.campanhas.map((c,i)=>{const st=c.cpl==null?"":c.meta_cpl&&c.cpl>c.meta_cpl?'<span class="tag cancelado">acima da meta</span>':'<span class="tag pago">dentro da meta</span>';
@@ -187,6 +187,7 @@ async function ecossistema(){const d=$("#edias")?.value||30;const r=await api("e
  <div class="card"><h3>Loja própria · funil</h3><p>Visualizações de produto \${nf(r.loja.funil.visitas_produto)} → carrinho \${nf(r.loja.funil.carrinho)} → checkout \${nf(r.loja.funil.checkout)} → pagos \${nf(r.loja.funil.pagos)} · ticket médio \${brl(r.loja.ticket_medio)}</p></div>
  <div id="redes"><div class="card muted">Carregando YouTube, Instagram e Facebook…</div></div>\`;
  $("#edias").onchange=ecossistema;$("#ncamp").onclick=()=>formCampanha({});
+ $("#pads").onclick=async()=>{try{const j=await api("google-ads/parear",{method:"POST"});aviso($("#pamsg"),"Pareamento aberto até "+j.aberto_ate.slice(11,16)+" (UTC). Rode o script \\"PTF - painel da loja\\" no Google Ads agora.",true);}catch(err){aviso($("#pamsg"),err.message);}};
  document.querySelectorAll("[data-camp]").forEach(b=>b.onclick=()=>formCampanha(r.campanhas[b.dataset.camp]));
  carregarRedes();}
 async function carregarRedes(){let r;try{r=await api("redes");}catch(e){$("#redes").innerHTML=\`<div class="card alerta">Redes indisponíveis: \${esc(e.message)}</div>\`;return;}

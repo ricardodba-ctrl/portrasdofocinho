@@ -2,7 +2,7 @@
 import { json, erro, hmacHex, iguaisSeguro, limpa, agoraISO, esc } from "./util.js";
 import { STATUS_TEXTO, historico, cancelarOuReembolsar, processarPagamento, lerConfig } from "./loja.js";
 import { enviarEmail, emailStatus, emailFilaDisponivel } from "./email.js";
-import { resumoEcossistema, redes, salvarRede, salvarCampanha } from "./ecossistema.js";
+import { resumoEcossistema, redes, salvarRede, salvarCampanha, abrirPareamentoAds, estadoAds } from "./ecossistema.js";
 
 const COOKIE = "ptf_adm";
 const SESSAO_HORAS = 12;
@@ -77,6 +77,10 @@ export async function rotaAdmin(env, db, req, partes) {
   if (rec === "redes") {
     if (m === "GET") return json({ ok: true, ...(await redes(env, db)) });
     if (m === "POST") return salvarRede(db, body);
+  }
+  if (rec === "google-ads") {
+    if (m === "GET") return json({ ok: true, ...(await estadoAds(env, db)) });
+    if (m === "POST" && id === "parear") return abrirPareamentoAds(db);
   }
   if (rec === "campanhas") {
     if (m === "POST" && !id) return salvarCampanha(db, null, body);

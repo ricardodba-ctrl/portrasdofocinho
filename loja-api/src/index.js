@@ -3,7 +3,7 @@ import { json, erro, limpa } from "./util.js";
 import { catalogo, campanha, checkout, webhookMercadoPago, verPedido, cancelarPedido, entrarNaFila, metrica, expirarPendentes, reenviarLink } from "./loja.js";
 import { autenticado, login, logout, rotaAdmin, integracoes } from "./admin.js";
 import { paginaGestao } from "./gestao.js";
-import { registrarEvento, sincronizarGoogleAds } from "./ecossistema.js";
+import { registrarEvento, sincronizarGoogleAds, parearGoogleAds } from "./ecossistema.js";
 
 const METRICAS_OK = new Set(["view_item", "click_oferta", "add_to_cart", "begin_checkout", "view_cart"]);
 
@@ -46,7 +46,8 @@ async function rotear(req, env) {
   }
   if (r === "fila" && m === "POST") return entrarNaFila(env, db, await req.json().catch(() => ({})));
   if (r === "ev" && m === "POST") return registrarEvento(env, db, req);
-  if (r === "integracoes" && partes[2] === "google-ads" && m === "POST") return sincronizarGoogleAds(env, db, req);
+  if (r === "integracoes" && partes[2] === "google-ads" && partes[3] === "parear" && m === "POST") return parearGoogleAds(env, db, req);
+  if (r === "integracoes" && partes[2] === "google-ads" && !partes[3] && m === "POST") return sincronizarGoogleAds(env, db, req);
   if (r === "metricas" && m === "POST") {
     const b = await req.json().catch(() => ({}));
     if (!METRICAS_OK.has(b.tipo)) return erro(400, "tipo inválido");
