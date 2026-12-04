@@ -67,6 +67,8 @@ Retire os resíduos **todos os dias**. Lave a caixa com água quente, evitando s
 
 O tapete na saída da caixa segura os grãos presos nas patas e reduz a areia espalhada pela casa. É fácil de sacudir e lavar.
 
+[[resolva: ml-tapete-coletor-areia]]
+
 ## Quando é caso de veterinário
 
 Gato que de repente deixa de usar a caixa, faz xixi fora dela ou parece ter dor ao urinar precisa de avaliação veterinária. Só depois disso vale mexer em areia, caixa e lugar.

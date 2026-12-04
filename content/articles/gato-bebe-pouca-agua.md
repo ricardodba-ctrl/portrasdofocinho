@@ -49,6 +49,10 @@ Gatos que ingerem pouca água podem ter mais risco de problemas urinários, como
 5. **Use um pote largo e raso.** Muitos gatos não gostam de encostar os bigodes nas bordas.
 6. **Troque a água todos os dias** e lave os potes e o filtro da fonte com frequência.
 
+[[resolva: ml-fonte-agua]]
+
+[[video]]
+
 ## Quando procurar o veterinário
 
 Gatos podem beber menos por fraqueza, falta de apetite ou dor na boca. Se o seu gato bebeu bem menos que o habitual e está apático, comendo pouco ou mastigando com dificuldade, marque uma consulta. Mudança de hábito costuma ser o primeiro sinal de que algo não vai bem.

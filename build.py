@@ -212,7 +212,7 @@ for fp in sorted((ROOT / "content/articles").glob("*.md")):
     a["minutes"] = max(2, round(a["words"] / 200))
     a["animal"] = a.get("animal", a["cat"]["animal"])
     a["format_obj"] = FORMATS.get(a.get("format"))
-    a["video_obj"] = next((v for v in VIDEOS if v.get("article") == a["slug"]), None)
+    a["video_obj"] = next((v for v in VIDEOS if v.get("article") == a["slug"] or a["slug"] in (v.get("also") or [])), None)
     ARTICLES.append(a)
 ARTICLES.sort(key=lambda a: (a["date"], a.get("pillar", False)), reverse=True)
 BY_SLUG = {a["slug"]: a for a in ARTICLES}
@@ -250,6 +250,10 @@ def expand_shortcodes(html_, ctx):
         if name == "produtos":
             ids = [i.strip() for i in arg.split(",")] if arg else ctx.get("products", [])
             return str(M.products([PRODUCTS[i] for i in ids if i in PRODUCTS]))
+        if name == "resolva":   # [[resolva: id]] = cartão compacto logo depois da solução, no meio do texto
+            if arg in PRODUCTS:
+                return str(M.resolva(PRODUCTS[arg]))
+            print(f"  aviso: [[resolva:{arg}]] aponta para produto inexistente ou pausado"); return ""
         if name == "leia":
             if arg in BY_SLUG:
                 return str(M.inline_read(BY_SLUG[arg]))

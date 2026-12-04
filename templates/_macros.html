@@ -26,6 +26,15 @@
 <aside class="inline-read" style="--c:{{ a.cat.color }}"><span>Leia também</span><a href="{{ url(a.path) }}">{{ a.title }}</a></aside>
 {%- endmacro %}
 
+{% macro resolva(p) -%}
+{% set links = aff_links(p) %}
+<aside class="resolva" aria-label="Produto que ajuda">
+  {% if p.image %}<img src="{{ p.image }}" alt="" width="72" height="72" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="this.remove()">{% endif %}
+  <div><p class="resolva-kick">Resolva com</p><p class="resolva-nome">{{ p.name }}</p><p class="resolva-why">{{ p.why }}</p></div>
+  <a class="btn-store" href="{{ links[0][1] }}" rel="sponsored nofollow noopener" target="_blank" data-aff="{{ p.id }}|{{ links[0][0] }}" data-aff-pos="resolva">Ver {{ "no" if links[0][0] == "Mercado Livre" else "na" }} {{ links[0][0] }}</a>
+</aside>
+{%- endmacro %}
+
 {% macro products(items) -%}
 {% if items %}
 <section class="products" aria-label="Produtos recomendados">

@@ -76,6 +76,8 @@ Um brinquedo recheado e congelado, ou um tapete de lamber, oferecido **só** na 
 
 [[produtos]]
 
+[[resolva: tapete-lamber]]
+
 ## O que não fazer
 
 - **Não brigue** ao chegar. O cão não liga a bronca ao que aconteceu horas antes.
