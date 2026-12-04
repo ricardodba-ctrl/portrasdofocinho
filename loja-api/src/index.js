@@ -30,7 +30,12 @@ async function rotear(req, env) {
   const partes = path.split("/").filter(Boolean); // ["api", ...]
 
   if (path === "/gestao") return new Response(paginaGestao(), { headers: { "content-type": "text/html; charset=utf-8", "cache-control": "no-store", "x-frame-options": "DENY",
-    "content-security-policy": "default-src 'self'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src * data:; connect-src 'self'; frame-ancestors 'none'" } });
+    "content-security-policy": "default-src 'self'; manifest-src 'self'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src * data:; connect-src 'self'; frame-ancestors 'none'" } });
+  if (path === "/gestao/manifest.webmanifest") return new Response(JSON.stringify({
+    name: "Gestão · Por Trás do Focinho", short_name: "PTF Gestão", lang: "pt-BR",
+    start_url: "/gestao", scope: "/gestao", display: "standalone", background_color: "#F6F8F8", theme_color: "#0E3B43",
+    icons: [{ src: "https://portrasdofocinho.com/assets/logo.png", sizes: "512x512", type: "image/png", purpose: "any" }],
+  }), { headers: { "content-type": "application/manifest+json; charset=utf-8", "cache-control": "public, max-age=3600" } });
   if (partes[0] !== "api") return erro(404, "Não encontrado.");
 
   const r = partes[1];
