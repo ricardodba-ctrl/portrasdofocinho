@@ -474,3 +474,23 @@ test("redes: YouTube pelo feed público (sem chave) e seguidores do Instagram in
   assert.equal(r2.body.instagram.resumo.seguidores, 12); assert.equal(r2.body.instagram.resumo.fonte, "manual");
   assert.equal(r2.body.youtube.resumo.seguidores, 10800);
 });
+
+test("Google Ads: o script atualiza gasto, cliques e impressões só com o token certo", async () => {
+  const ads = (corpo, tk) => worker.fetch(new Request(API + "/api/integracoes/google-ads", { method: "POST", headers: { "content-type": "text/plain", authorization: "Bearer " + tk }, body: JSON.stringify(corpo) }), env);
+  const lote = { campanhas: [{ id: "24601572616", nome: "PTF - Guia gratis - Leads", custo: 18.16, cliques: 50, impressoes: 4128, conversoes: 0, ativa: true }, { id: "999", nome: "PTF - Nova", custo: 1.5, cliques: 2, impressoes: 30 }] };
+  assert.equal((await ads(lote, "x")).status, 503, "sem token configurado fica desligado");
+  env.ADS_SYNC_TOKEN = "token-ads-teste";
+  assert.equal((await ads(lote, "errado")).status, 401);
+  const r = await j(await ads(lote, "token-ads-teste"));
+  assert.equal(r.status, 200, JSON.stringify(r.body));
+  assert.equal(r.body.atualizadas, 1); assert.equal(r.body.novas, 1);
+  const c = await db.prepare("SELECT * FROM campanhas WHERE ads_id = '24601572616'").first();
+  assert.equal(c.gasto, 1816); assert.equal(c.cliques, 50); assert.equal(c.impressoes, 4128); assert.equal(c.gasto_fonte, "google-ads");
+  assert.equal(c.utm_campaign, "guia", "mantém a utm informada no painel");
+  const r2 = await j(await ads({ campanhas: [{ id: "24601572616", nome: "PTF - Guia gratis - Leads", custo: 20 }] }, "token-ads-teste"));
+  assert.equal(r2.body.atualizadas, 1);
+  assert.equal((await db.prepare("SELECT gasto FROM campanhas WHERE ads_id = '24601572616'").first()).gasto, 2000);
+  const e = await j(await adm("GET", "ecossistema?dias=7"));
+  assert.equal(e.body.campanhas.find(x => x.nome === "PTF - Guia gratis - Leads").cpl, 2000);
+  delete env.ADS_SYNC_TOKEN;
+});

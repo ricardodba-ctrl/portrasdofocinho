@@ -242,6 +242,7 @@ export function integracoes(env) {
     email: env.BREVO_API_KEY && env.EMAIL_REMETENTE ? "configurado" : "falta BREVO_API_KEY e/ou EMAIL_REMETENTE (e-mails não são enviados)",
     publicar_site: env.GITHUB_TOKEN ? "configurado" : "desligado (build diário continua)",
     youtube: env.YOUTUBE_API_KEY ? "configurado (YouTube Data API)" : "feed público (inscritos aproximados; configure YOUTUBE_API_KEY para números exatos)",
+    google_ads: env.ADS_SYNC_TOKEN ? "configurado (gasto chega pelo script do Google Ads)" : "desligado (configure ADS_SYNC_TOKEN e o script do Google Ads)",
     instagram_facebook: env.META_TOKEN ? "configurado (Graph API)" : "desligado (configure META_TOKEN; até lá, seguidores informados à mão)",
   };
 }
