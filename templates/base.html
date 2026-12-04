@@ -68,7 +68,7 @@ try{if(localStorage.getItem('ptf-consent')==='all'){gtag('consent','update',{ad_
     <div class="foot-brand">
       <a class="brand" href="{{ url('') }}">{{ m.logo(44) }}<span>Por Trás<br>do Focinho</span></a>
       <p>{{ cfg.site.tagline }}</p>
-      <p class="social"><a href="{{ cfg.social.youtube }}" target="_blank" rel="noopener">YouTube</a>{% if cfg.social.instagram %} <a href="{{ cfg.social.instagram }}" target="_blank" rel="noopener">Instagram</a>{% endif %}{% if cfg.social.tiktok %} <a href="{{ cfg.social.tiktok }}" target="_blank" rel="noopener">TikTok</a>{% endif %} <a href="{{ url('feed.xml') }}">RSS</a></p>
+      <p class="social"><a href="{{ cfg.social.youtube }}" target="_blank" rel="noopener">YouTube</a>{% if cfg.social.instagram %} <a href="{{ cfg.social.instagram }}" target="_blank" rel="noopener">Instagram</a>{% endif %}{% if cfg.social.facebook %} <a href="{{ cfg.social.facebook }}" target="_blank" rel="noopener">Facebook</a>{% endif %}{% if cfg.social.tiktok %} <a href="{{ cfg.social.tiktok }}" target="_blank" rel="noopener">TikTok</a>{% endif %} <a href="{{ url('feed.xml') }}">RSS</a></p>
     </div>
     <div><h2>Explore</h2><ul>{% for c in cats %}<li><a href="{{ url('categoria/' ~ c.slug) }}">{{ c.name }}</a></li>{% endfor %}</ul></div>
     <div><h2>Loja</h2><ul>
