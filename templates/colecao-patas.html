@@ -14,7 +14,7 @@
       <a class="btn btn-amber" href="#pecas">Ver as peças</a>
     </div>
     {% if capa and capa.imgs %}{% set fotos = capa.imgs[capa.cores[-1].id] or capa.imgs[capa.cores[0].id] %}
-    <img src="{{ url(fotos[-1][1]) }}" alt="{{ capa.nome }}, ilustração das costas" width="800" height="1000">{% endif %}
+    <img src="{{ url(fotos[-1][1]) }}" alt="{{ capa.nome }}{% if fotos[-1][0] != 'foto' %}, ilustração das costas{% endif %}" width="800" height="1000">{% endif %}
   </div>
   <div class="patas-num">
     <div><b>100</b>peças em toda a Coleção 01, numeradas de 001 a 100 na etiqueta e no cartão</div>

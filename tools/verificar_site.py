@@ -42,6 +42,10 @@ sumiram_html = [l for l in links if l not in html_todo and l not in pausados]
 if pausados: avisos.append(f"links de afiliado pausados (fora do site até trocar o link): {sorted(pausados)}")
 if sumiram_fonte: erros.append(f"links de afiliado removidos do conteúdo: {sumiram_fonte}")
 if sumiram_html: erros.append(f"links de afiliado que não aparecem em nenhuma página: {sumiram_html}")
+# Fotos reais das peças: arquivos grandes deixam a página da loja lenta no celular.
+for _f in (ROOT / "static/colecao").glob("*/fotos/*"):
+    if _f.stat().st_size > 600 * 1024:
+        avisos.append(f"foto pesada ({_f.stat().st_size // 1024} KB, ideal até 400 KB): {_f.relative_to(ROOT)}")
 if "tag=portrasdofoci-20" not in html_todo: erros.append("tag da Amazon não aparece no site")
 
 # 3. links internos

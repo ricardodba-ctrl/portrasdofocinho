@@ -43,6 +43,13 @@ def carregar_colecao(mode):
         lados = it.get("lados", ["frente"])
         imgs = {}
         for c in cores:
+            # Fotos reais: static/colecao/<id>/fotos/<cor>-<n>.jpg (ou .webp/.png), em ordem de nome.
+            # Se a cor tem foto, ela substitui os mockups daquela cor; sem foto, seguem os mockups.
+            pasta = ROOT / f"static/colecao/{it['id']}/fotos"
+            fotos = sorted(p for p in pasta.glob(f"{c['id']}-*") if p.suffix.lower() in (".jpg", ".jpeg", ".webp", ".png")) if pasta.exists() else []
+            if fotos:
+                imgs[c["id"]] = [("foto", f"colecao/{it['id']}/fotos/{p.name}") for p in fotos]
+                continue
             imgs[c["id"]] = [(lado, f"colecao/{it['id']}/mockup-{c['id']}-{lado}.svg") for lado in lados
                              if (ROOT / f"static/colecao/{it['id']}/mockup-{c['id']}-{lado}.svg").exists()]
         p = dict(it, aprovado=aprovado, cores=cores, imgs=imgs,
