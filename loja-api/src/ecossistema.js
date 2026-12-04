@@ -1,6 +1,6 @@
 // Painel do ecossistema: contagem própria de tráfego do site, campanhas, loja e redes (YouTube, Instagram, Facebook).
 // A contagem não guarda dado pessoal: nada de IP, cookie ou identificador; só contadores por dia.
-import { json, erro, hoje, limpa, agoraISO } from "./util.js";
+import { json, erro, hoje, limpa, agoraISO, iguaisSeguro } from "./util.js";
 
 const TIPOS = new Set(["visita", "pagina", "clique", "lead"]);
 const BOT = /bot|crawl|spider|slurp|preview|headless|lighthouse|monitor|pingdom|facebookexternalhit|whatsapp|curl|wget|python|node-fetch/i;
@@ -141,6 +141,34 @@ export async function salvarCampanha(db, id, b) {
     if (!r.meta.changes) return erro(404, "Campanha não encontrada.");
   } else await db.prepare("INSERT INTO campanhas (nome, plataforma, utm_campaign, inicio, fim, verba, gasto, gasto_em, meta_cpl, ativa, obs) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)").bind(...vals).run();
   return json({ ok: true });
+}
+
+// ------------------------------------------------------------------ Google Ads (script da conta -> POST /api/integracoes/google-ads)
+// O script roda dentro do Google Ads, uma vez por dia, e manda só as campanhas "PTF". Autenticação por token compartilhado.
+export async function sincronizarGoogleAds(env, db, req) {
+  if (!env.ADS_SYNC_TOKEN) return erro(503, "Integração desligada: configure ADS_SYNC_TOKEN.");
+  const auth = (req.headers.get("authorization") || "").replace(/^Bearer\s+/i, "");
+  if (!(await iguaisSeguro(auth, env.ADS_SYNC_TOKEN))) return erro(401, "Token inválido.");
+  let b = {}; try { b = JSON.parse((await req.text()).slice(0, 50000)); } catch { return erro(400, "corpo inválido"); }
+  const lista = Array.isArray(b.campanhas) ? b.campanhas.slice(0, 50) : [];
+  let atualizadas = 0, novas = 0;
+  for (const c of lista) {
+    const id = String(c.id ?? "").replace(/\D/g, "").slice(0, 20), nome = limpa(c.nome, 120);
+    const custo = Number(c.custo);
+    if (!id || !nome || !Number.isFinite(custo) || custo < 0) continue;
+    const vals = [Math.round(custo * 100), Math.max(0, Math.round(Number(c.cliques) || 0)), Math.max(0, Math.round(Number(c.impressoes) || 0)), Math.max(0, Number(c.conversoes) || 0)];
+    const ex = await db.prepare("SELECT id FROM campanhas WHERE ads_id = ? OR (ads_id IS NULL AND nome = ?) ORDER BY ads_id IS NULL LIMIT 1").bind(id, nome).first();
+    if (ex) {
+      await db.prepare("UPDATE campanhas SET ads_id = ?, gasto = ?, cliques = ?, impressoes = ?, conversoes = ?, gasto_em = ?, gasto_fonte = 'google-ads', atualizado_em = datetime('now') WHERE id = ?")
+        .bind(id, ...vals, agoraISO(), ex.id).run();
+      atualizadas++;
+    } else {
+      await db.prepare("INSERT INTO campanhas (nome, plataforma, ads_id, gasto, cliques, impressoes, conversoes, gasto_em, gasto_fonte, ativa) VALUES (?, 'Google Ads', ?, ?, ?, ?, ?, ?, 'google-ads', ?)")
+        .bind(nome, id, ...vals, agoraISO(), c.ativa === false ? 0 : 1).run();
+      novas++;
+    }
+  }
+  return json({ ok: true, recebidas: lista.length, atualizadas, novas });
 }
 
 // ------------------------------------------------------------------ redes sociais
