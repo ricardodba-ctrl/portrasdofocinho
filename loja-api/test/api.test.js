@@ -494,3 +494,21 @@ test("Google Ads: o script atualiza gasto, cliques e impressões só com o token
   assert.equal(e.body.campanhas.find(x => x.nome === "PTF - Guia gratis - Leads").cpl, 2000);
   delete env.ADS_SYNC_TOKEN;
 });
+
+test("Google Ads: o script se pareia sozinho só com o pareamento aberto no painel", async () => {
+  const post = (p, corpo, h = {}) => worker.fetch(new Request(API + "/api/integracoes/google-ads" + p, { method: "POST", headers: { "content-type": "text/plain", ...h }, body: JSON.stringify(corpo) }), env);
+  const chave = "a".repeat(20) + crypto.randomUUID();
+  assert.equal((await post("/parear", { chave })).status, 403, "fechado por padrão");
+  assert.equal((await post("", { campanhas: [] }, { authorization: "Bearer " + chave })).status, 503);
+  assert.equal((await adm("POST", "google-ads/parear")).status, 200);
+  assert.equal((await post("/parear", { chave: "curta" })).status, 400);
+  assert.equal((await post("/parear", { chave })).status, 200);
+  assert.equal((await post("/parear", { chave: "b".repeat(50) })).status, 403, "fecha depois do primeiro pareamento");
+  assert.equal((await post("", { campanhas: [] }, { authorization: "Bearer outra" })).status, 401);
+  const r = await j(await post("", { campanhas: [{ id: "24601572616", nome: "PTF - Guia gratis - Leads", custo: 25 }] }, { authorization: "Bearer " + chave }));
+  assert.equal(r.status, 200, JSON.stringify(r.body)); assert.equal(r.body.atualizadas, 1);
+  assert.equal((await db.prepare("SELECT gasto FROM campanhas WHERE ads_id = '24601572616'").first()).gasto, 2500);
+  assert.equal((await j(await adm("GET", "google-ads"))).body.pareado, true);
+  const hash = (await db.prepare("SELECT v FROM config WHERE k = 'ads_chave_hash'").first()).v;
+  assert.notEqual(hash, chave, "guarda só o hash");
+});

@@ -145,10 +145,39 @@ export async function salvarCampanha(db, id, b) {
 
 // ------------------------------------------------------------------ Google Ads (script da conta -> POST /api/integracoes/google-ads)
 // O script roda dentro do Google Ads, uma vez por dia, e manda só as campanhas "PTF". Autenticação por token compartilhado.
+// Pareamento: o script gera a própria chave na primeira execução e a registra aqui, só enquanto o painel
+// mantém o pareamento aberto (30 min). A loja guarda apenas o hash; ninguém precisa copiar token.
+const sha256 = async s => [...new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(s)))].map(b => b.toString(16).padStart(2, "0")).join("");
+const cfg = async (db, k) => (await db.prepare("SELECT v FROM config WHERE k = ?").bind(k).first())?.v ?? null;
+const setCfg = (db, k, v) => db.prepare("INSERT INTO config (k, v) VALUES (?, ?) ON CONFLICT (k) DO UPDATE SET v = excluded.v").bind(k, v).run();
+
+export async function abrirPareamentoAds(db) {
+  const ate = new Date(Date.now() + 30 * 60000).toISOString().replace("T", " ").slice(0, 19);
+  await setCfg(db, "ads_pareamento_ate", ate);
+  return json({ ok: true, aberto_ate: ate });
+}
+
+export async function parearGoogleAds(env, db, req) {
+  let b = {}; try { b = JSON.parse((await req.text()).slice(0, 2000)); } catch { return erro(400, "corpo inválido"); }
+  const chave = String(b.chave || "");
+  if (chave.length < 40 || chave.length > 200) return erro(400, "Chave inválida.");
+  const ate = await cfg(db, "ads_pareamento_ate");
+  if (!ate || ate < agoraISO()) return erro(403, "Pareamento fechado. Abra no painel (Ecossistema > Campanhas > Conectar Google Ads) e rode o script de novo.");
+  await setCfg(db, "ads_chave_hash", await sha256(chave));
+  await db.prepare("DELETE FROM config WHERE k = 'ads_pareamento_ate'").run();
+  return json({ ok: true, mensagem: "Script pareado." });
+}
+
+export async function estadoAds(env, db) {
+  return { pareado: !!(await cfg(db, "ads_chave_hash")) || !!env.ADS_SYNC_TOKEN, pareamento_ate: await cfg(db, "ads_pareamento_ate") };
+}
+
 export async function sincronizarGoogleAds(env, db, req) {
-  if (!env.ADS_SYNC_TOKEN) return erro(503, "Integração desligada: configure ADS_SYNC_TOKEN.");
+  const hash = await cfg(db, "ads_chave_hash");
+  if (!env.ADS_SYNC_TOKEN && !hash) return erro(503, "Integração desligada: pareie o script do Google Ads.");
   const auth = (req.headers.get("authorization") || "").replace(/^Bearer\s+/i, "");
-  if (!(await iguaisSeguro(auth, env.ADS_SYNC_TOKEN))) return erro(401, "Token inválido.");
+  const ok = (env.ADS_SYNC_TOKEN && await iguaisSeguro(auth, env.ADS_SYNC_TOKEN)) || (hash && auth && await iguaisSeguro(await sha256(auth), hash));
+  if (!ok) return erro(401, "Token inválido.");
   let b = {}; try { b = JSON.parse((await req.text()).slice(0, 50000)); } catch { return erro(400, "corpo inválido"); }
   const lista = Array.isArray(b.campanhas) ? b.campanhas.slice(0, 50) : [];
   let atualizadas = 0, novas = 0;

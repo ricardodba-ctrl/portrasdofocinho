@@ -1,9 +1,21 @@
-// Script do Google Ads: envia o gasto das campanhas "PTF" para o painel de gestão da loja.
-// Onde colar: Google Ads > Ferramentas > Ações em massa > Scripts > + > Novo script.
-// Frequência: Diariamente (ou De hora em hora). Só campanhas com nome começando por "PTF" são enviadas.
-// O TOKEN é o mesmo valor do segredo ADS_SYNC_TOKEN do Worker (a sua cópia já preenchida fica em Documentos).
-var ENDPOINT = 'https://ptf-loja.ptf-loja-api.workers.dev/api/integracoes/google-ads';
-var TOKEN = 'COLE_AQUI_O_TOKEN';
+// Script do Google Ads "PTF - painel da loja": envia gasto, cliques e impressões das campanhas "PTF"
+// para o painel de gestão da loja, uma vez por dia. Não tem token colado: na primeira execução o script
+// cria a própria chave, guarda no seu Google Drive (arquivo ptf-painel-google-ads.chave) e se registra na
+// loja, enquanto o pareamento estiver aberto no painel (Ecossistema > Campanhas > Conectar Google Ads).
+var API = 'https://ptf-loja.ptf-loja-api.workers.dev/api/integracoes/google-ads';
+var ARQUIVO = 'ptf-painel-google-ads.chave';
+
+function chave() {
+  var arqs = DriveApp.getFilesByName(ARQUIVO);
+  if (arqs.hasNext()) return arqs.next().getBlob().getDataAsString();
+  var nova = Utilities.getUuid() + Utilities.getUuid().replace(/-/g, '');
+  var r = UrlFetchApp.fetch(API + '/parear', { method: 'post', contentType: 'text/plain',
+    payload: JSON.stringify({ chave: nova }), muteHttpExceptions: true });
+  if (r.getResponseCode() !== 200) throw new Error('Pareamento recusado: ' + r.getContentText());
+  DriveApp.createFile(ARQUIVO, nova, 'text/plain');
+  Logger.log('Script pareado com a loja.');
+  return nova;
+}
 
 function main() {
   var hoje = Utilities.formatDate(new Date(), AdsApp.currentAccount().getTimeZone(), 'yyyy-MM-dd');
@@ -20,9 +32,8 @@ function main() {
       impressoes: Number(r.metrics.impressions || 0), conversoes: Number(r.metrics.conversions || 0)
     });
   }
-  var resp = UrlFetchApp.fetch(ENDPOINT, {
-    method: 'post', contentType: 'text/plain', payload: JSON.stringify({ campanhas: campanhas }),
-    headers: { Authorization: 'Bearer ' + TOKEN }, muteHttpExceptions: true
-  });
+  var resp = UrlFetchApp.fetch(API, { method: 'post', contentType: 'text/plain',
+    payload: JSON.stringify({ campanhas: campanhas }), headers: { Authorization: 'Bearer ' + chave() },
+    muteHttpExceptions: true });
   Logger.log(campanhas.length + ' campanha(s) enviada(s). Resposta: ' + resp.getResponseCode() + ' ' + resp.getContentText());
 }

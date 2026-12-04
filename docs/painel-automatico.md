@@ -7,19 +7,14 @@ O painel fica em `https://ptf-loja.ptf-loja-api.workers.dev/gestao`, aba **Ecoss
 | Visitas, origens, cliques, inscrições | Automático (contagem própria do site) |
 | Loja (vendas, funil) | Automático |
 | YouTube | Automático (feed público; inscritos aproximados) |
-| Gasto do Google Ads | Automático depois do passo 1 |
+| Gasto do Google Ads | Automático, de hora em hora |
 | Instagram e Facebook | Automático depois do passo 2; até lá, à mão na própria aba |
 
-## 1. Google Ads (uma vez, uns 3 minutos)
+## 1. Google Ads (já ligado em 04/12/2026)
 
-1. Abra o arquivo **Documentos\Script Google Ads PTF (com token).js** e copie todo o conteúdo. Ele já tem o token; não compartilhe o arquivo.
-2. No Google Ads, vá em **Ferramentas > Ações em massa > Scripts** e clique em **+ > Novo script**.
-3. Apague o texto de exemplo, cole o script e dê o nome "PTF - painel da loja".
-4. Clique em **Autorizar** e aceite com a sua conta Google.
-5. Clique em **Visualizar** para testar: no registro deve aparecer `Resposta: 200`.
-6. Salve e, na lista de scripts, ajuste a **Frequência** para **Diariamente** (ou De hora em hora).
+O script **PTF - painel da loja** roda **de hora em hora** dentro do Google Ads (Ferramentas > Ações em massa > Scripts) e envia gasto, cliques e impressões das campanhas com nome começando por **PTF**. As outras campanhas da conta não saem do Google Ads.
 
-Só campanhas com nome começando por **PTF** são enviadas. As outras campanhas da conta não saem do Google Ads.
+Não há token colado: na primeira execução o script criou a própria chave, guardou no seu Google Drive (arquivo `ptf-painel-google-ads.chave`) e se registrou na loja, que guarda só o hash. Se um dia precisar reconectar (por exemplo, se apagar esse arquivo), clique em **Conectar Google Ads** na aba Ecossistema e rode o script em até 30 minutos.
 
 ## 2. Instagram e Facebook (uma vez, uns 10 minutos)
 
