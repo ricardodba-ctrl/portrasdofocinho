@@ -11,7 +11,7 @@
   <div class="pdp-in">
     <div class="pdp-gal">
       {% for c in pr.cores %}<div class="pdp-fotos" data-cor-fotos="{{ c.id }}"{% if not loop.first %} hidden{% endif %}>
-        {% for lado, src in pr.imgs[c.id] %}<figure><img src="{{ url(src) }}" alt="{{ pr.nome }} na cor {{ c.nome }}, {{ lado }}" width="800" height="1000" {% if not (loop.first and pr.cores[0].id == c.id) %}loading="lazy"{% endif %}><figcaption>{{ lado | capitalize }} · mockup ilustrativo</figcaption></figure>{% endfor %}
+        {% for lado, src in pr.imgs[c.id] %}<figure><img src="{{ url(src) }}" alt="{{ pr.nome }} na cor {{ c.nome }}, {{ lado }}" width="800" height="1000" {% if not (loop.first and pr.cores[0].id == c.id) %}loading="lazy"{% endif %}><figcaption>{% if lado == "foto" %}Foto real{% else %}{{ lado | capitalize }} · mockup ilustrativo{% endif %}</figcaption></figure>{% endfor %}
       </div>{% endfor %}
     </div>
     <div class="pdp-info">
