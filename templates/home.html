@@ -2,7 +2,7 @@
 {% block bodyclass %}home{% endblock %}
 {% block schema %}
 <script type="application/ld+json">{{ json({"@context":"https://schema.org","@graph":[
- {"@type":"Organization","@id":abs_url('')~"#org","name":cfg.site.name,"url":abs_url(''),"logo":abs_url('assets/logo.png'),"sameAs":[cfg.social.youtube]},
+ {"@type":"Organization","@id":abs_url('')~"#org","name":cfg.site.name,"url":abs_url(''),"logo":abs_url('assets/logo.png'),"sameAs":[cfg.social.youtube] + ([cfg.social.instagram] if cfg.social.instagram else [])},
  {"@type":"WebSite","@id":abs_url('')~"#site","name":cfg.site.name,"url":abs_url(''),"inLanguage":"pt-BR","publisher":{"@id":abs_url('')~"#org"},
   "potentialAction":{"@type":"SearchAction","target":abs_url('busca')~"?q={search_term_string}","query-input":"required name=search_term_string"}}]}) }}</script>
 {% endblock %}
