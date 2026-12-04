@@ -9,6 +9,7 @@ import { createHmac } from "node:crypto";
 import worker from "../src/index.js";
 import { criarD1 } from "./d1-local.js";
 import { expirarPendentes } from "../src/loja.js";
+import { canal } from "../src/ecossistema.js";
 
 const DIR = dirname(fileURLToPath(import.meta.url));
 const API = "https://api.loja.test";
@@ -36,6 +37,8 @@ globalThis.fetch = async (url, opts = {}) => {
   }
   if (u.host === "brevo.test") { mp.emails.push(body); return ok({ messageId: "x" }, 201); }
   if (u.host === "api.github.com") return new Response(null, { status: 204 });
+  if (u.host === "yt.test" && u.pathname === "/feeds/videos.xml") return new Response("<feed><entry><yt:videoId>abc123</yt:videoId><title>Por que o gato &amp; o pote</title><published>2026-12-03T10:00:00+00:00</published><media:group><media:community><media:statistics views=\"1234\"/></media:community></media:group></entry></feed>", { status: 200 });
+  if (u.host === "yt.test" && u.pathname.startsWith("/channel/")) return new Response("<html>... 10,8 mil inscritos ...</html>", { status: 200 });
   return realFetch(url, opts);
 };
 
@@ -58,7 +61,7 @@ const novoCheckout = (itens, extra = {}) => ({ idem_key: crypto.randomUUID(), it
 before(() => {
   db = criarD1(join(DIR, "..", "migrations"));
   env = { DB: db, SITE_URL: SITE, SITE_ORIGINS: SITE + ",http://localhost:8000", API_URL: API, MP_API_BASE: "https://mp.test",
-    ADMIN_PASSWORD: "senha-forte-de-teste", SESSION_SECRET: "segredo-sessao", MP_WEBHOOK_SECRET: "segredo-webhook" };
+    ADMIN_PASSWORD: "senha-forte-de-teste", SESSION_SECRET: "segredo-sessao", MP_WEBHOOK_SECRET: "segredo-webhook", YT_CHANNEL_ID: "UCteste", YT_FEED_BASE: "https://yt.test" };
 });
 
 // ------------------------------------------------------------ catálogo e segurança básica
@@ -406,4 +409,68 @@ test("Coleção 01 é edição única: o total de peças Patas não passa do lim
   const r1 = await j(await req("POST", "/api/checkout", novoCheckout([{ sku, qtd: 1 }])));
   assert.equal(r1.status, 409); assert.match(r1.body.erro, /esgotou/);
   await db.prepare("DELETE FROM config WHERE k = 'edicao_patas'").run();
+});
+
+// ------------------------------------------------------------ painel do ecossistema
+const ev = (corpo, headers = {}) => worker.fetch(new Request(API + "/api/ev", { method: "POST", headers: { "content-type": "text/plain", origin: SITE, "user-agent": "Mozilla/5.0", ...headers }, body: JSON.stringify(corpo) }), env);
+
+test("contagem própria: aceita eventos do site, recusa origem estranha, tipo inválido e não conta robôs", async () => {
+  assert.equal((await ev({ t: "visita", o: "youtube", m: "shorts", c: "Pata-Short", p: "/artigo/pata/?x=1" })).status, 204);
+  assert.equal((await ev({ t: "pagina", o: "youtube", p: "/artigo/pata/" })).status, 204);
+  assert.equal((await ev({ t: "visita", o: "direto", p: "/" })).status, 204);
+  assert.equal((await ev({ t: "clique", o: "youtube", m: "shorts", p: "/artigo/pata/", i: "ml-pote-racao", l: "Mercado Livre" })).status, 204);
+  assert.equal((await ev({ t: "lead", o: "google", m: "cpc", c: "guia", p: "/newsletter/" })).status, 204);
+  assert.equal((await ev({ t: "visita", o: "google", m: "cpc", c: "guia", p: "/newsletter/" })).status, 204);
+  assert.equal((await ev({ t: "visita" }, { origin: "https://malicioso.example" })).status, 403);
+  assert.equal((await ev({ t: "apagar" })).status, 400);
+  assert.equal((await ev({ t: "clique" })).status, 400, "clique sem item");
+  assert.equal((await ev({ t: "visita", o: "bot" }, { "user-agent": "Googlebot/2.1" })).status, 204);
+  const n = (await db.prepare("SELECT SUM(n) n FROM trafego WHERE tipo = 'visita'").first()).n;
+  assert.equal(n, 3, "robô e origem estranha não contam");
+  const linha = await db.prepare("SELECT * FROM trafego WHERE tipo = 'visita' AND origem = 'youtube'").first();
+  assert.equal(linha.pagina, "/artigo/pata/", "guarda só o caminho, sem parâmetros");
+  assert.equal(linha.campanha, "pata-short");
+});
+
+test("canais: agrupa as origens em canais do negócio", () => {
+  assert.equal(canal("google", "cpc"), "Anúncios");
+  assert.equal(canal("google", "referral"), "Busca (Google e outros)");
+  assert.equal(canal("youtube", "shorts"), "YouTube");
+  assert.equal(canal("instagram", "bio"), "Instagram");
+  assert.equal(canal("facebook", ""), "Facebook");
+  assert.equal(canal("direto", ""), "Direto");
+  assert.equal(canal("hawaii", ""), "Outros sites");
+});
+
+test("painel do ecossistema: visitas, canais, produtos clicados e custo por inscrição da campanha", async () => {
+  assert.equal((await req("GET", "/api/admin/ecossistema")).status, 401, "exige login");
+  const camp = await db.prepare("SELECT id FROM campanhas WHERE nome = 'PTF - Guia gratis - Leads'").first();
+  assert.ok(camp, "campanha do guia já vem cadastrada");
+  assert.equal((await adm("PUT", "campanhas/" + camp.id, { nome: "PTF - Guia gratis - Leads", utm_campaign: "guia", gasto: "6,50", verba: "457,20", meta_cpl: "8", inicio: "2026-12-04", fim: "2026-12-21" })).status, 200);
+  assert.equal((await adm("POST", "campanhas", { nome: "" })).status, 400);
+  const r = await j(await adm("GET", "ecossistema?dias=7"));
+  assert.equal(r.status, 200, JSON.stringify(r.body));
+  assert.equal(r.body.totais.visitas, 3); assert.equal(r.body.totais.cliques, 1); assert.equal(r.body.totais.leads, 1);
+  assert.equal(r.body.serie.length, 7);
+  assert.equal(r.body.canais.find(c => c.canal === "YouTube").cliques, 1);
+  assert.equal(r.body.canais.find(c => c.canal === "Anúncios").leads, 1);
+  const p = r.body.produtos[0];
+  assert.equal(p.item, "ml-pote-racao"); assert.equal(p.canal_principal, "YouTube"); assert.equal(p.pagina_principal, "/artigo/pata/");
+  const c = r.body.campanhas.find(x => x.nome === "PTF - Guia gratis - Leads");
+  assert.equal(c.leads, 1); assert.equal(c.visitas, 1); assert.equal(c.gasto, 650); assert.equal(c.cpl, 650);
+  assert.ok(r.body.campanhas.some(x => x.nome === "pata-short" && !x.cadastrada), "campanha só com utm aparece também");
+});
+
+test("redes: YouTube pelo feed público (sem chave) e seguidores do Instagram informados à mão", async () => {
+  const r = await j(await adm("GET", "redes"));
+  assert.equal(r.status, 200, JSON.stringify(r.body));
+  assert.equal(r.body.youtube.videos[0].views, 1234);
+  assert.equal(r.body.youtube.videos[0].titulo, "Por que o gato & o pote");
+  assert.equal(r.body.youtube.inscritos, 10800); assert.equal(r.body.youtube.aproximado, true);
+  assert.equal(r.body.instagram.conectado, false);
+  assert.equal((await adm("POST", "redes", { rede: "instagram", seguidores: "12", publicacoes: "3" })).status, 200);
+  assert.equal((await adm("POST", "redes", { rede: "tiktok", seguidores: "1" })).status, 400);
+  const r2 = await j(await adm("GET", "redes"));
+  assert.equal(r2.body.instagram.resumo.seguidores, 12); assert.equal(r2.body.instagram.resumo.fonte, "manual");
+  assert.equal(r2.body.youtube.resumo.seguidores, 10800);
 });

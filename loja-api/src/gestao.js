@@ -34,7 +34,7 @@ dialog{border:0;border-radius:14px;max-width:760px;width:94vw;padding:0}dialog .
 <form id="flogin"><label>Senha <input type="password" id="senha" autocomplete="current-password" required></label><button class="btn">Entrar</button><p class="msg" id="lmsg"></p></form></div>
 <div id="app" hidden>
 <header><b>Por Trás do Focinho · Gestão</b><span id="integ" class="muted" style="color:#cfe"></span><button class="btn sec" id="sair">Sair</button></header>
-<nav role="tablist">${["Indicadores", "Pedidos", "Produtos próprios", "Afiliados", "Fila de espera", "E-mails", "Configurações"].map((t, i) => `<button role="tab" data-tab="${i}" aria-selected="${i === 0}">${t}</button>`).join("")}</nav>
+<nav role="tablist">${["Ecossistema", "Indicadores", "Pedidos", "Produtos próprios", "Afiliados", "Fila de espera", "E-mails", "Configurações"].map((t, i) => `<button role="tab" data-tab="${i}" aria-selected="${i === 0}">${t}</button>`).join("")}</nav>
 <main id="main"></main></div>
 <dialog id="dlg"><div class="card" id="dlgc"></div></dialog>
 <script>
@@ -154,7 +154,70 @@ async function configuracoes(){const r=await api("config");const c=r.config;
  $("#fcfg").onsubmit=async e=>{e.preventDefault();const fd=Object.fromEntries(new FormData(e.target));fd.prevenda_aberta=!!fd.prevenda_aberta;
   try{await api("config",{method:"PUT",body:fd});aviso($("#cmsg"),"Salvo.",true);}catch(err){aviso($("#cmsg"),err.message);}};}
 
-const abas=[indicadores,pedidos,produtos,afiliados,fila,emails,configuracoes];
-async function iniciar(){try{const r=await api("config");$("#app").hidden=false;$("#integ").textContent=r.integracoes.mercado_pago;indicadores();}catch(e){if(e.message!=="login")alert(e.message);}}
+const nf=n=>n==null?"—":Number(n).toLocaleString("pt-BR");
+const dm=d=>d?d.slice(8,10)+"/"+d.slice(5,7):"";
+function grafico(serie){const W=760,H=180,P=28,max=Math.max(1,...serie.map(s=>s.visitas));const bw=(W-P*2)/serie.length;
+ const passo=Math.max(1,Math.ceil(serie.length/8));
+ return \`<svg viewBox="0 0 \${W} \${H+24}" style="width:100%;height:auto" role="img" aria-label="Visitas por dia">
+ \${[0,.5,1].map(f=>\`<line x1="\${P}" x2="\${W-P}" y1="\${H-f*(H-20)}" y2="\${H-f*(H-20)}" stroke="#D7E4E3"/><text x="\${P-4}" y="\${H-f*(H-20)+4}" font-size="10" text-anchor="end" fill="#53666B">\${Math.round(max*f)}</text>\`).join("")}
+ \${serie.map((s,i)=>{const h=s.visitas/max*(H-20);const x=P+i*bw;return \`<rect x="\${x+1}" y="\${H-h}" width="\${Math.max(1,bw-2)}" height="\${h}" rx="2" fill="#1F6F78"><title>\${dm(s.dia)}: \${s.visitas} visitas, \${s.cliques} cliques, \${s.leads} inscrições</title></rect>\${s.leads?\`<circle cx="\${x+bw/2}" cy="\${H-h-6}" r="3.5" fill="#F4A62A"><title>\${s.leads} inscrições</title></circle>\`:""}\${i%passo===0?\`<text x="\${x+bw/2}" y="\${H+16}" font-size="10" text-anchor="middle" fill="#53666B">\${dm(s.dia)}</text>\`:""}\`;}).join("")}</svg>
+ <p class="muted"><span style="color:#1F6F78">■</span> visitas · <span style="color:#F4A62A">●</span> dia com inscrição no guia</p>\`;}
+async function ecossistema(){const d=$("#edias")?.value||30;const r=await api("ecossistema?dias="+d);const t=r.totais;
+ const conv=t.visitas?(t.leads/t.visitas):null;
+ M().innerHTML=\`<div class="card" style="display:flex;gap:12px;flex-wrap:wrap;align-items:end"><label style="max-width:220px;margin:0">Período <select id="edias">\${[7,30,90].map(x=>\`<option \${x==d?"selected":""} value="\${x}">Últimos \${x} dias</option>\`).join("")}</select></label>
+ <span class="muted" style="flex:1;min-width:220px">Contagem própria do site, sem dado pessoal\${r.coleta_desde?" · coletando desde "+dm(r.coleta_desde):" · começa a contar a partir da publicação"}. O GA4 continua com o detalhe completo.</span></div>
+ <div class="kpis"><div class="kpi"><small>Visitas ao site</small><b>\${nf(t.visitas)}</b><small>\${nf(t.paginas)} páginas vistas</small></div>
+ <div class="kpi"><small>Cliques em produtos</small><b>\${nf(t.cliques)}</b><small>Mercado Livre e Amazon</small></div>
+ <div class="kpi"><small>Inscrições no guia</small><b>\${nf(t.leads)}</b><small>\${conv==null?"—":pct(conv)} das visitas</small></div>
+ <div class="kpi"><small>Vendas da loja</small><b>\${nf(r.loja.vendas)}</b><small>\${brl(r.loja.faturamento)}</small></div>
+ <div class="kpi" id="k-yt"><small>YouTube · inscritos</small><b>…</b><small>&nbsp;</small></div><div class="kpi" id="k-ig"><small>Instagram · seguidores</small><b>…</b><small>&nbsp;</small></div><div class="kpi" id="k-fb"><small>Facebook · seguidores</small><b>…</b><small>&nbsp;</small></div></div>
+ <div class="card" style="margin-top:16px"><h3>Visitas por dia</h3>\${grafico(r.serie)}</div>
+ <div class="card"><h3>De onde vêm as visitas</h3>\${tab(["Canal","Visitas","Cliques em produtos","Inscrições","Pedidos","Faturamento"],r.canais.map(c=>[c.canal,nf(c.visitas),nf(c.cliques),nf(c.leads),nf(c.pedidos),brl(c.faturamento)]))}</div>
+ <div class="card"><div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;align-items:center"><h3 style="margin:0">Campanhas</h3><button class="btn sec" id="ncamp">Nova campanha</button></div>
+ <p class="muted">O gasto vem do painel do anúncio (atualize aqui). Visitas, inscrições e pedidos vêm da contagem própria pela utm_campaign do link.</p>
+ <div class="wrap"><table><tr><th>Campanha</th><th>Período</th><th>Verba</th><th>Gasto</th><th>Visitas</th><th>Inscrições</th><th>Custo por inscrição</th><th>Pedidos</th><th></th></tr>
+ \${r.campanhas.map((c,i)=>{const st=c.cpl==null?"":c.meta_cpl&&c.cpl>c.meta_cpl?'<span class="tag cancelado">acima da meta</span>':'<span class="tag pago">dentro da meta</span>';
+  return \`<tr><td><b>\${esc(c.nome)}</b><br><span class="muted">\${esc(c.plataforma)}\${c.utm_campaign?" · utm "+esc(c.utm_campaign):c.cadastrada?' · <span class="tag aguardando_pagamento">sem utm_campaign</span>':""}</span></td>
+  <td>\${c.inicio?dm(c.inicio)+" a "+dm(c.fim):"—"}</td><td>\${c.verba!=null?brl(c.verba):"—"}</td><td>\${c.cadastrada?brl(c.gasto)+(c.gasto_em?'<br><span class="muted">em '+esc(c.gasto_em.slice(0,10))+"</span>":""):"—"}</td>
+  <td>\${nf(c.visitas)}</td><td>\${nf(c.leads)}</td><td>\${c.cpl==null?"—":brl(c.cpl)} \${st}\${c.meta_cpl?'<br><span class="muted">meta '+brl(c.meta_cpl)+"</span>":""}</td><td>\${nf(c.pedidos)}</td>
+  <td>\${c.cadastrada?\`<button class="btn sec" data-camp="\${i}">Editar</button>\`:""}</td></tr>\`;}).join("")||'<tr><td colspan="9" class="muted">Nenhuma campanha.</td></tr>'}</table></div></div>
+ <div class="grid2"><div class="card"><h3>Produtos mais clicados</h3>\${tab(["Produto","Loja","Cliques","Canal principal","Página"],r.produtos.map(p=>[p.nome,{mercadolivre:"Mercado Livre",amazon:"Amazon"}[p.loja]||p.loja,nf(p.cliques),p.canal_principal,p.pagina_principal]))}</div>
+ <div class="card"><h3>Páginas mais vistas</h3>\${tab(["Página","Vistas","Entradas"],r.paginas.map(p=>[p.pagina,nf(p.vistas),nf(p.entradas)]))}</div></div>
+ <div class="card"><h3>Origens em detalhe</h3>\${tab(["Origem / meio","Canal","Visitas","Cliques","Inscrições"],r.origens.map(o=>[o.origem,o.canal,nf(o.visitas),nf(o.cliques),nf(o.leads)]))}</div>
+ <div class="card"><h3>Loja própria · funil</h3><p>Visualizações de produto \${nf(r.loja.funil.visitas_produto)} → carrinho \${nf(r.loja.funil.carrinho)} → checkout \${nf(r.loja.funil.checkout)} → pagos \${nf(r.loja.funil.pagos)} · ticket médio \${brl(r.loja.ticket_medio)}</p></div>
+ <div id="redes"><div class="card muted">Carregando YouTube, Instagram e Facebook…</div></div>\`;
+ $("#edias").onchange=ecossistema;$("#ncamp").onclick=()=>formCampanha({});
+ document.querySelectorAll("[data-camp]").forEach(b=>b.onclick=()=>formCampanha(r.campanhas[b.dataset.camp]));
+ carregarRedes();}
+async function carregarRedes(){let r;try{r=await api("redes");}catch(e){$("#redes").innerHTML=\`<div class="card alerta">Redes indisponíveis: \${esc(e.message)}</div>\`;return;}
+ const kpi=(id,s,extra)=>{const el=$(id);if(!el)return;const v=s?.resumo;el.querySelector("b").textContent=v?nf(v.seguidores):"—";
+  el.querySelectorAll("small")[1].textContent=v?(v.variacao_30d!=null?(v.variacao_30d>=0?"+":"")+nf(v.variacao_30d)+" em 30 dias":"desde "+dm(v.dia))+(v.fonte==="manual"?" · informado à mão":v.fonte==="pagina"?" · aproximado":""):(extra||"sem dado ainda");};
+ kpi("#k-yt",r.youtube);kpi("#k-ig",r.instagram,"informe à mão abaixo");kpi("#k-fb",r.facebook,"informe à mão abaixo");
+ const yt=r.youtube,ig=r.instagram,fb=r.facebook;
+ $("#redes").innerHTML=\`<div class="grid2"><div class="card"><h3>YouTube</h3>\${yt.erro?\`<div class="alerta">\${esc(yt.erro)}</div>\`:\`<p class="muted">Fonte: \${esc(yt.fonte||"")}\${yt.views_total?" · "+nf(yt.views_total)+" visualizações no total":""}</p>
+  \${tab(["Vídeo","Publicado","Visualizações"],(yt.videos||[]).slice(0,10).map(v=>[v.titulo,dm(v.publicado),nf(v.views)]))}\`}</div>
+ <div class="card"><h3>Instagram</h3>\${ig.conectado?\`\${tab(["Post","Data","Curtidas","Coment."],(ig.posts||[]).slice(0,10).map(p=>[p.legenda||p.tipo,dm(p.publicado),nf(p.curtidas),nf(p.comentarios)]))}\`:\`<p class="muted">@\${esc(ig.usuario)} · \${ig.erro?esc(ig.erro):"sem conexão automática com a Meta ainda. Informe os seguidores à mão para acompanhar o crescimento."}</p>\`}
+  <h4>Facebook</h4><p class="muted">\${fb.conectado?esc(fb.nome||"Página")+" · "+nf(fb.seguidores)+" seguidores":"Página Por Trás do Focinho · sem conexão automática ainda."}</p></div></div>
+ <form class="card grid2" id="frede"><h3 style="grid-column:1/-1">Informar seguidores de hoje</h3>
+ <label>Rede<select name="rede"><option value="instagram">Instagram</option><option value="facebook">Facebook</option><option value="youtube">YouTube (inscritos)</option></select></label>
+ <label>Seguidores<input name="seguidores" inputmode="numeric" required></label><label>Publicações (opcional)<input name="publicacoes" inputmode="numeric"></label>
+ <p style="grid-column:1/-1"><button class="btn">Salvar</button> <span class="msg" id="rmsg"></span></p></form>\`;
+ $("#frede").onsubmit=async e=>{e.preventDefault();try{await api("redes",{method:"POST",body:Object.fromEntries(new FormData(e.target))});aviso($("#rmsg"),"Salvo.",true);setTimeout(carregarRedes,600);}catch(err){aviso($("#rmsg"),err.message);}};}
+function formCampanha(c){const nova=!c.id;
+ $("#dlgc").innerHTML=\`<h3>\${nova?"Nova campanha":"Editar "+esc(c.nome)}</h3><form id="fcamp" class="grid2">
+ <label style="grid-column:1/-1">Nome<input name="nome" required value="\${esc(c.nome)}"></label>
+ <label>Plataforma<select name="plataforma">\${["Google Ads","Meta Ads","Outra"].map(p=>\`<option \${p===(c.plataforma||"Google Ads")?"selected":""}>\${p}</option>\`).join("")}</select></label>
+ <label>utm_campaign do link<input name="utm_campaign" value="\${esc(c.utm_campaign)}"></label>
+ <label>Início<input type="date" name="inicio" value="\${esc(c.inicio)}"></label><label>Fim<input type="date" name="fim" value="\${esc(c.fim)}"></label>
+ <label>Verba total (R$)<input name="verba" value="\${reais(c.verba)}"></label><label>Gasto até hoje (R$)<input name="gasto" value="\${reais(c.gasto)}"></label>
+ <label>Meta de custo por inscrição (R$)<input name="meta_cpl" value="\${reais(c.meta_cpl)}"></label><label><input type="checkbox" name="ativa" \${c.ativa!==0?"checked":""}> Ativa</label>
+ <label style="grid-column:1/-1">Observação<textarea name="obs">\${esc(c.obs)}</textarea></label>
+ <p style="grid-column:1/-1"><button class="btn">Salvar</button> <button type="button" class="btn sec" id="bfe">Fechar</button> <span class="msg" id="cpmsg"></span></p></form>\`;
+ $("#dlg").showModal();$("#bfe").onclick=()=>$("#dlg").close();
+ $("#fcamp").onsubmit=async e=>{e.preventDefault();const fd=Object.fromEntries(new FormData(e.target));fd.ativa=!!fd.ativa;
+  try{await api("campanhas"+(nova?"":"/"+c.id),{method:nova?"POST":"PUT",body:fd});$("#dlg").close();ecossistema();}catch(err){aviso($("#cpmsg"),err.message);}};}
+
+const abas=[ecossistema,indicadores,pedidos,produtos,afiliados,fila,emails,configuracoes];
+async function iniciar(){try{const r=await api("config");$("#app").hidden=false;$("#integ").textContent=r.integracoes.mercado_pago;ecossistema();}catch(e){if(e.message!=="login")alert(e.message);}}
 iniciar();
 </script></body></html>`;

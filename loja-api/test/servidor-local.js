@@ -21,7 +21,7 @@ db.raw.exec(`UPDATE produtos SET aprovado = 1, ativo = 1 WHERE id IN ('cam-focin
   UPDATE variantes SET limite_prevenda = 0 WHERE sku = 'cam-focinho-preto-gg';`);
 
 const env = { DB: db, SITE_URL: BASE, SITE_ORIGINS: BASE, API_URL: BASE, MP_API_BASE: BASE + "/__mp", MP_ACCESS_TOKEN: "TEST-simulador", MP_AMBIENTE: "teste",
-  MP_WEBHOOK_SECRET: "segredo-simulador", ADMIN_PASSWORD: "demo-local", SESSION_SECRET: randomUUID() };
+  MP_WEBHOOK_SECRET: "segredo-simulador", ADMIN_PASSWORD: "demo-local", SESSION_SECRET: randomUUID(), YT_CHANNEL_ID: "UChkO9tLpTVU3cuWNKCF1kAQ" };
 
 // ---------------- simulador do Mercado Pago (só para a demonstração local)
 const prefs = new Map(), pagamentos = new Map();
