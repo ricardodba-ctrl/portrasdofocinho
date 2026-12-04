@@ -181,15 +181,15 @@ items:
     links: {Mercado Livre: "https://meli.la/26v6duA"}
     image: "https://http2.mlstatic.com/D_Q_NP_2X_860732-MLB119919519805_102026-V-caminha-pet-pra-cachorro-raca-pequena-gato-impermeavel-ziper.webp"
   - id: ml-pote-racao
-    pausado: true   # 03/12/2026: link do Mercado Livre caiu (abre perfil vazio). Gere um link novo no painel de afiliados, troque abaixo e apague esta linha.
+    # 04/12/2026: produto trocado. O link antigo (meli.la/27S6fZz) caiu; este é hermético, nota 4,9 no ML, +100 vendidos.
     categoria: alimentacao
     animal: ambos
-    name: Pote hermético para ração (2,5 L, com medidor)
+    name: Pote hermético para ração (3 kg, com pá dosadora)
     for: Quem compra ração em saco grande.
-    why: Guardar a ração no saco original dentro do pote fechado ajuda a manter o alimento protegido de ar e umidade.
+    why: Guardar a ração no saco original dentro do pote fechado ajuda a manter o alimento protegido de ar e umidade. A pá ajuda a servir a quantidade certa.
     group: casa
-    links: {Mercado Livre: "https://meli.la/27S6fZz"}
-    image: "https://http2.mlstatic.com/D_Q_NP_2X_697834-MLA117714233735_092026-V.webp"
+    links: {Mercado Livre: "https://meli.la/2irgqKg"}
+    image: "https://http2.mlstatic.com/D_NQ_NP_720869-MLA101420798478_122025-O.webp"
   - id: ml-brinquedo-laser-pena
     categoria: tecnologia
     animal: gatos

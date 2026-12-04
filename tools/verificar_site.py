@@ -25,6 +25,14 @@ base = (ROOT / "docs/links-afiliados-antes.txt").read_text(encoding="utf-8")
 links = set(re.findall(r"meli\.la/\w+", base))
 html_todo = "\n".join(p.read_text(encoding="utf-8") for p in DIST.rglob("*.html"))
 fonte = "\n".join(p.read_text(encoding="utf-8") for p in list((ROOT / "content").rglob("*.md")) + list((ROOT / "data").glob("*.yaml")))
+# Links trocados de propósito (docs/links-substituidos.txt): passa a valer o novo no lugar do antigo.
+subst = {}
+_sf = ROOT / "docs/links-substituidos.txt"
+if _sf.exists():
+    for _l in _sf.read_text(encoding="utf-8").splitlines():
+        _m = re.match(r"\s*(meli\.la/\w+)\s*->\s*(meli\.la/\w+)", _l)
+        if _m: subst[_m.group(1)] = _m.group(2)
+links = {subst.get(l, l) for l in links}
 sumiram_fonte = [l for l in links if l not in fonte]
 # Itens com "pausado: true" (link caído, aguardando link novo) continuam no YAML mas saem do site de propósito.
 import yaml
