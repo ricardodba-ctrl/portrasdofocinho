@@ -55,6 +55,8 @@ Coloque o arranhador **perto de onde ele já arranha**, ou perto do lugar onde e
 3. **Recompense logo depois** que ele arranhar no lugar certo.
 4. Se ele arranhar o sofá, leve-o com calma ao arranhador, sem bronca.
 
+[[resolva: arranhador]]
+
 ## Proteja o sofá enquanto ele aprende
 
 Cubra a área mais arranhada com uma capa grossa ou restrinja o acesso ao móvel por um tempo. A ideia é que o arranhador seja, de longe, a opção mais atraente.

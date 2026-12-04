@@ -95,7 +95,7 @@
   /* cliques em afiliados e compartilhamento -> GA4 */
   document.addEventListener("click", e => {
     const a = e.target.closest("[data-aff]");
-    if (a) { const [item, store_] = a.dataset.aff.split("|"); track("affiliate_click", { item_id: item, store: store_, page: location.pathname }); }
+    if (a) { const [item, store_] = a.dataset.aff.split("|"); track("affiliate_click", { item_id: item, store: store_, page: location.pathname, posicao: a.dataset.affPos || "lista" }); }
     const s = e.target.closest("[data-share]"); if (s) track("share", { method: s.dataset.share });
   });
   $$(".copy").forEach(b => b.addEventListener("click", async () => {

@@ -54,6 +54,8 @@ Refeições em horários fixos ajudam, porque tornam os horários do xixi mais p
 
 O tapete é um bom aliado para apartamentos, para filhotes que ainda não podem ir à rua e para quem fica muitas horas fora. A regra é a mesma da rua: **um lugar fixo e fácil de identificar**. Trocar o tapete de lugar toda hora confunde o filhote.
 
+[[resolva: ml-tapete-higienico]]
+
 ## Quando falar com o veterinário
 
 Se o filhote faz xixi com muito mais frequência do que o esperado, chora ao urinar ou volta a errar depois de já ter aprendido, converse com o veterinário. Às vezes o problema é de saúde, não de educação.

@@ -49,6 +49,8 @@ sources:
 6. **Alivie as gengivas.** Um brinquedo molhado e congelado pode confortar na fase de troca. Revezar os brinquedos mantém o interesse.
 7. **Supervisione.** Retire brinquedos que soltem pedaços, para ele não engolir.
 
+[[resolva: ml-kit-mordedores]]
+
 ## Com crianças em casa
 
 Brincadeira de filhote com criança deve ter um adulto por perto, pronto para redirecionar a mordida. Se a situação esquentar, a criança pode sair da sala e a brincadeira recomeça depois, mais calma.

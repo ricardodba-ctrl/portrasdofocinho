@@ -63,7 +63,9 @@ def carregar_colecao(mode):
 
 def _api_catalogo(api_url):
     try:
-        with urllib.request.urlopen(api_url.rstrip("/") + "/api/catalogo", timeout=10) as r:
+        # User-Agent próprio: o Cloudflare recusa (403) o padrão "Python-urllib".
+        req = urllib.request.Request(api_url.rstrip("/") + "/api/catalogo", headers={"User-Agent": "PTF-build/1.0 (+https://portrasdofocinho.com)"})
+        with urllib.request.urlopen(req, timeout=10) as r:
             return json.loads(r.read().decode("utf-8"))
     except Exception as e:  # sem API: segue com o YAML
         print(f"  aviso: API da loja indisponível ({e}); achadinhos vêm de data/products.yaml")
