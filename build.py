@@ -300,6 +300,15 @@ def insert_ads(html_):
         html_ = html_[:h2[3]] + ad + html_[h2[3]:]
     return html_
 
+def insert_newsletter(html_, a):
+    """Guia gratuito no meio do texto (antes do 3º H2). O guia é sobre cães: artigos só de gatos ficam de fora."""
+    if a.get("animal") == "cat" or "nl-inline" in html_:
+        return html_
+    h2 = [m.start() for m in re.finditer(r"<h2", html_)]
+    if len(h2) < 3:
+        return html_
+    return html_[:h2[2]] + str(M.newsletter("inline")) + html_[h2[2]:]
+
 def write(path, html_):
     out = OUT / (path + "/index.html" if path and not path.endswith(".html") else (path or "index.html"))
     out.parent.mkdir(parents=True, exist_ok=True)
@@ -348,7 +357,7 @@ def build():
     for a in ARTICLES:
         CUR["root"] = "../../"
         body, toc = render_md(a["body_md"])
-        body = insert_ads(expand_shortcodes(body, a))
+        body = insert_newsletter(insert_ads(expand_shortcodes(body, a)), a)
         a["toc"] = toc
         render("article.html", a["path"], a=a, body=Markup(body),
                title=a.get("seo_title", a["title"]), description=a["description"],
