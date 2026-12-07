@@ -4,6 +4,7 @@ seo_title: "Achadinhos do Focinho: produtos úteis para cães e gatos"
 slug: achadinhos
 description: Curadoria do Por Trás do Focinho com produtos úteis para cães e gatos, para que serve cada um e para quem faz sentido. Links de afiliado identificados.
 width: wide
+follow: true
 ---
 
 Aqui não tem lista de "mais vendidos" nem nota inventada. Cada item entrou porque resolve um problema que aparece de verdade nos comentários do canal: gato que espalha areia, filhote que morde tudo, pet que bebe pouca água. Para cada um, explicamos **para quem faz sentido** e **o que esperar**. Preço, frete e avaliações você confere direto na loja, porque mudam todo dia.

@@ -9,6 +9,7 @@
 </header>
 <div class="page-body prose {{ p.width or '' }}">
   {{ body }}
+  {% if p.follow %}{{ m.follow(p.slug) }}{% endif %}
   {% if p.updated %}<p class="small">Última atualização: {{ date_br(p.updated) }}.</p>{% endif %}
 </div>
 {% endblock %}

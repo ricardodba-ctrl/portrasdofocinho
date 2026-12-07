@@ -54,6 +54,7 @@
       {% if a.products %}<p class="disclaimer">Este artigo contém links de afiliado. <a href="{{ url('politica-de-afiliados') }}">Saiba como funcionam</a>.</p>{% endif %}
 
       {{ m.share(a.title, abs_url(a.path)) }}
+      {{ m.follow("artigo") }}
     </div>
   </div>
 </article>

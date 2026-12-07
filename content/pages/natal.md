@@ -4,6 +4,7 @@ seo_title: "Natal com pets: presentes para cães e gatos e cuidados nas festas"
 slug: natal
 description: Presentes úteis para cães e gatos, o que o pet não pode comer na ceia, fogos, visitas e viagem. Guia de Natal do Por Trás do Focinho, com links de afiliado identificados.
 width: wide
+follow: true
 ---
 
 Por trás de cada focinho existe uma história, uma família e um jeito próprio de viver o Natal. Tem pet que vira o centro da festa, tem pet que some quando a campainha toca, e tem pet que prefere a caixa ao presente.

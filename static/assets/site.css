@@ -34,6 +34,9 @@ p{margin:0 0 1em}
 .btn-amber{background:var(--amber);color:#2A1D1B}.btn-amber:hover{background:#FFB846}
 .btn-pink{background:var(--pink);color:#fff}.btn-pink:hover{background:#E33E66}
 .btn-yt{background:var(--yt);color:#fff}.btn-yt:hover{background:#C51C24}
+.btn-fb{background:#1877F2;color:#fff}.btn-fb:hover{background:#0F63D0}
+.btn-ig{background:rgba(255,255,255,.14);color:#fff;border:2px solid rgba(255,255,255,.5)}.btn-ig:hover{background:rgba(255,255,255,.24)}
+.follow-btns{display:flex;flex-wrap:wrap;gap:10px;margin:0!important}
 .btn-ghost{background:transparent;color:inherit;box-shadow:inset 0 0 0 2px currentColor}
 .linkish{background:none;border:0;padding:0;font:inherit;color:inherit;text-decoration:underline;cursor:pointer}
 

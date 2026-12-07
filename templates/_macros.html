@@ -244,3 +244,12 @@
   </div>
 </section>
 {%- endmacro %}
+
+{% macro follow(origem="artigo") -%}
+{% if cfg.social.facebook %}
+<aside class="yt-invite follow-invite">
+  <div><h3>Um fato novo sobre o seu pet todo dia</h3><p>Siga o Por Trás do Focinho no Facebook: Reels curtos sobre comportamento de cães e gatos, com a ciência por trás.</p></div>
+  <p class="follow-btns"><a class="btn btn-fb" href="{{ cfg.social.facebook }}" target="_blank" rel="noopener" data-follow="facebook|{{ origem }}">Seguir no Facebook</a>{% if cfg.social.instagram %} <a class="btn btn-ig" href="{{ cfg.social.instagram }}" target="_blank" rel="noopener" data-follow="instagram|{{ origem }}">Instagram</a>{% endif %}</p>
+</aside>
+{% endif %}
+{%- endmacro %}

@@ -120,6 +120,7 @@
     const a = e.target.closest("[data-aff]");
     if (a) { const [item, store_] = a.dataset.aff.split("|"); track("affiliate_click", { item_id: item, store: store_, page: location.pathname, posicao: a.dataset.affPos || "lista" }); ev("clique", { i: item, l: store_ }); }
     const s = e.target.closest("[data-share]"); if (s) track("share", { method: s.dataset.share });
+    const f = e.target.closest("[data-follow]"); if (f) { const [rede, origem] = f.dataset.follow.split("|"); track("follow_click", { rede: rede, origem: origem, page: location.pathname }); }
   });
   $$(".copy").forEach(b => b.addEventListener("click", async () => {
     try { await navigator.clipboard.writeText(b.dataset.link); b.textContent = "Link copiado"; }
