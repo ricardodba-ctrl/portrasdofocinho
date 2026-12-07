@@ -27,6 +27,16 @@ Para o cachorro, o melhor presente resolve uma necessidade: morder o que pode, t
 
 [[produtos: ml-kit-mordedores, ml-caminha-impermeavel, ml-pote-racao, ml-tapete-higienico]]
 
+> **Para chegar antes do dia 24:** a data de entrega muda de acordo com o anúncio e o seu CEP. Confira a data no Mercado Livre antes de finalizar e, se puder, compre até meados de dezembro.
+
+## Para a virada do ano: um cantinho e uma distração na hora dos fogos
+
+O barulho dos fogos não dá para evitar. O que dá para fazer é preparar antes: um lugar onde o pet se sinta abrigado e uma atividade calma para a hora do barulho. Lamber e farejar ajudam o cão a se ocupar, e o recheável congelado dura mais. Teste tudo **antes** do dia 31, para não ser novidade na noite da festa.
+
+[[produtos: kong-recheavel, tapete-lamber, tapete-farejar, cama-ninho]]
+
+Medo intenso, tremor que não passa ou tentativa de fuga merecem conversa com o veterinário antes da virada. Veja também: [cachorro com medo de fogos](@cachorro-com-medo-de-fogos).
+
 ## O que o pet não pode comer na ceia
 
 Quer dar um mimo? Um pedacinho de carne cozida, **sem tempero, sem osso e sem pele**. O resto da ceia fica longe deles:
