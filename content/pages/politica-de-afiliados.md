@@ -2,7 +2,7 @@
 title: Política de afiliados
 slug: politica-de-afiliados
 description: Como funcionam os links de afiliados do Por Trás do Focinho e como escolhemos o que recomendar.
-updated: 2026-11-24
+updated: 2026-12-07
 ---
 
 Alguns artigos do Por Trás do Focinho trazem **links de afiliados** para lojas como Amazon, Mercado Livre, Petlove e Cobasi. Se você comprar a partir desses links, podemos receber uma comissão da loja. **O preço para você não muda.**
@@ -17,6 +17,10 @@ Alguns artigos do Por Trás do Focinho trazem **links de afiliados** para lojas 
 ## Identificação
 
 Blocos de produtos e artigos com links de afiliado trazem um aviso visível. Os links são marcados tecnicamente como patrocinados (`rel="sponsored"`), como recomenda o Google.
+
+## Vídeos e redes sociais
+
+No YouTube, no Instagram e no Facebook, a legenda ou a descrição de alguns vídeos e Reels traz um link para uma página do portal com produtos. Essa página pode ter links de afiliado. Quando o próprio post leva direto a um produto com comissão, a legenda deixa isso claro (por exemplo, "link de afiliado" ou #publi). Conteúdo pago por uma marca é outra coisa: ele segue a [política de conteúdo patrocinado](@page:conteudo-patrocinado) e, nas redes da Meta, sai com o rótulo "Parceria paga".
 
 ## Programas
 
