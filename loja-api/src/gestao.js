@@ -167,7 +167,8 @@ async function ecossistema(){const d=$("#edias")?.value||30;const r=await api("e
  M().innerHTML=\`<div class="card" style="display:flex;gap:12px;flex-wrap:wrap;align-items:end"><label style="max-width:220px;margin:0">Período <select id="edias">\${[7,30,90].map(x=>\`<option \${x==d?"selected":""} value="\${x}">Últimos \${x} dias</option>\`).join("")}</select></label>
  <span class="muted" style="flex:1;min-width:220px">Contagem própria do site, sem dado pessoal\${r.coleta_desde?" · coletando desde "+dm(r.coleta_desde):" · começa a contar a partir da publicação"}. O GA4 continua com o detalhe completo.</span></div>
  <div class="kpis"><div class="kpi"><small>Visitas ao site</small><b>\${nf(t.visitas)}</b><small>\${nf(t.paginas)} páginas vistas</small></div>
- <div class="kpi"><small>Cliques em produtos</small><b>\${nf(t.cliques)}</b><small>Mercado Livre e Amazon</small></div>
+ <div class="kpi"><small>Cliques · Mercado Livre</small><b>\${nf(t.cliques_ml)}</b><small>\${t.cliques?pct(t.cliques_ml/t.cliques):"—"} dos cliques em produtos</small></div>
+ <div class="kpi"><small>Cliques · Amazon</small><b>\${nf(t.cliques_amazon)}</b><small>\${t.cliques?pct(t.cliques_amazon/t.cliques):"—"} dos cliques em produtos</small></div>
  <div class="kpi"><small>Inscrições no guia</small><b>\${nf(t.leads)}</b><small>\${conv==null?"—":pct(conv)} das visitas</small></div>
  <div class="kpi"><small>Vendas da loja</small><b>\${nf(r.loja.vendas)}</b><small>\${brl(r.loja.faturamento)}</small></div>
  <div class="kpi" id="k-yt"><small>YouTube · inscritos</small><b>…</b><small>&nbsp;</small></div><div class="kpi" id="k-ig"><small>Instagram · seguidores</small><b>…</b><small>&nbsp;</small></div><div class="kpi" id="k-fb"><small>Facebook · seguidores</small><b>…</b><small>&nbsp;</small></div></div>

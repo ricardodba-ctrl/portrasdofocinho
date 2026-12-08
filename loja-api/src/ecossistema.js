@@ -52,7 +52,8 @@ export async function resumoEcossistema(env, db, dias) {
   const desde = `date('now', '-${dias - 1} days')`;
   const tr = (await db.prepare(`SELECT dia, tipo, origem, meio, campanha, pagina, item, loja, n FROM trafego WHERE dia >= ${desde}`).all()).results;
   const soma = (f) => tr.filter(f).reduce((s, x) => s + x.n, 0);
-  const totais = { visitas: soma(x => x.tipo === "visita"), paginas: soma(x => x.tipo === "pagina"), cliques: soma(x => x.tipo === "clique"), leads: soma(x => x.tipo === "lead") };
+  const totais = { visitas: soma(x => x.tipo === "visita"), paginas: soma(x => x.tipo === "pagina"), cliques: soma(x => x.tipo === "clique"), leads: soma(x => x.tipo === "lead"),
+    cliques_ml: soma(x => x.tipo === "clique" && x.loja === "mercadolivre"), cliques_amazon: soma(x => x.tipo === "clique" && x.loja === "amazon") };
 
   // série diária
   const dias_ = [];

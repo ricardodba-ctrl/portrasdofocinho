@@ -451,6 +451,7 @@ test("painel do ecossistema: visitas, canais, produtos clicados e custo por insc
   const r = await j(await adm("GET", "ecossistema?dias=7"));
   assert.equal(r.status, 200, JSON.stringify(r.body));
   assert.equal(r.body.totais.visitas, 3); assert.equal(r.body.totais.cliques, 1); assert.equal(r.body.totais.leads, 1);
+  assert.equal(r.body.totais.cliques_ml, 1, "clique em 'Mercado Livre' conta no contador do ML"); assert.equal(r.body.totais.cliques_amazon, 0);
   assert.equal(r.body.serie.length, 7);
   assert.equal(r.body.canais.find(c => c.canal === "YouTube").cliques, 1);
   assert.equal(r.body.canais.find(c => c.canal === "Anúncios").leads, 1);
