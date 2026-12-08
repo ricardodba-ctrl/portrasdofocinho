@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+{% block bodyclass %}loja cartao-pg{% endblock %}
+{% block main %}
+<section class="band">
+  {{ m.crumbs([("Início", url('')), ("Acompanhar pedido", url('pedido')), ("Cartão-presente", None)]) }}
+  <h1 class="no-print">Cartão-presente</h1>
+  <p class="no-print">A peça é produzida sob encomenda e chega depois. Enquanto isso, imprima este cartão (ou salve em PDF e mande pelo WhatsApp) para entregar na hora do presente. O cartão não mostra preço.</p>
+  <div data-cartao data-natal="{{ 1 if natal_presente else 0 }}"><p class="small">Carregando seu pedido…</p></div>
+</section>
+{% endblock %}

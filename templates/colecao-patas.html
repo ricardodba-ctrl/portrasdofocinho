@@ -23,6 +23,7 @@
     <div><b>Caixa</b>de presente com papel de seda e cartão com a história da campanha</div>
   </div>
   {{ m.edicao_unica("pdp-premium") }}
+  {% if natal_presente %}{{ m.aviso_natal_presente() }}{% endif %}
   <div class="sec-head" id="pecas"><h2>As peças</h2></div>
   <div class="pgrid">{% for pr in PATAS %}{{ m.prod_card(pr, "colecao-patas") }}{% endfor %}</div>
 </section>

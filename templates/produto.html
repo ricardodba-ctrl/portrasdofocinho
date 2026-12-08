@@ -34,6 +34,7 @@
         <button class="btn btn-amber pdp-add" type="submit" disabled>Adicionar ao carrinho</button>
         <div class="prev-box">
           <p><b>Pré-venda:</b> produzimos depois da confirmação do pagamento e enviamos o 1º lote em <b>até {{ pr.prazo_dias }} dias</b>. Você pode cancelar e receber o reembolso até a produção começar. <a href="{{ url('pre-venda') }}">Regras completas</a></p>
+          {% if natal_presente %}<p><b>Presente de Natal?</b> A peça pode chegar depois do dia 24, mas assim que o pagamento é confirmado você abre um <b>cartão-presente para imprimir</b> (ou mandar em PDF), sem preço, e entrega na hora da festa.</p>{% endif %}
         </div>
       </form>
       <form class="fila-form" hidden novalidate>

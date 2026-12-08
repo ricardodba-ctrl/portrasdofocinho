@@ -98,6 +98,10 @@
 {% endif %}
 {%- endmacro %}
 
+{% macro aviso_natal_presente() -%}
+<div class="prev-box natal-presente"><p><b>🎁 Vai dar de presente de Natal?</b> As peças são feitas sob encomenda e podem chegar depois do dia 24. Assim que o pagamento é confirmado, você abre um <b>cartão-presente para imprimir</b> (ou mandar em PDF), sem preço e com o nome de quem vai ganhar, para entregar na hora da festa.</p></div>
+{%- endmacro %}
+
 {% macro edicao_unica(classe="small") -%}
 <p class="{{ classe }}"><b>Edição única de {{ cfg.store.campaign_goal }} peças numeradas</b>, somando todos os modelos. Quando acabarem, a Coleção 01 não volta. A Coleção 02 terá 200 peças, a 03 terá 300, e assim por diante: cada coleção nova é maior, e as primeiras são as mais raras.</p>
 {%- endmacro %}

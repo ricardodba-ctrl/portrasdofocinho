@@ -240,6 +240,8 @@ env.globals["asset_v"] = hashlib.sha1(b"".join((ROOT / f"static/assets/{f}").rea
 env.globals.update(COLECAO=COLECAO, PATAS=PATAS, AFILIADOS=AFILIADOS, LOJA_CATS=LOJA.CATEGORIAS, CAT_LOJA=LOJA.CAT_LOJA, na_categoria=LOJA.na_categoria, brl=LOJA.brl,
                    loja_cfg={"api": __import__("os").environ.get("PTF_API_URL") or (CFG.get("store") or {}).get("api_url", ""), "whatsapp": (CFG.get("store") or {}).get("whatsapp", "")})
 env.globals["related"] = related
+# Aviso do cartão-presente de Natal: aparece de 01/12 até 24/12 (o build diário tira sozinho depois).
+env.globals["natal_presente"] = TODAY.month == 12 and TODAY.day <= 24
 env.globals["prods"] = lambda ids: [PRODUCTS[i] for i in (ids or []) if i in PRODUCTS]
 
 SHORT = re.compile(r"<p>\s*\[\[([a-z\-]+)(?::\s*([^\]]+))?\]\]\s*</p>")
@@ -391,7 +393,8 @@ def build():
                description="Camisetas, moletom e boné premium em edição numerada de 100 peças. Parte fixa de cada peça vai para ações de apoio animal, com prestação de contas pública.",
                noindex=not any(p["aprovado"] for p in PATAS))
     for slug, tpl, tit in [("carrinho", "carrinho.html", "Seu carrinho"), ("finalizar", "finalizar.html", "Finalizar pedido"),
-                           ("pedido", "pedido.html", "Acompanhar pedido"), ("minha-conta", "conta.html", "Minha conta")]:
+                           ("pedido", "pedido.html", "Acompanhar pedido"), ("minha-conta", "conta.html", "Minha conta"),
+                           ("cartao-presente", "cartao-presente.html", "Cartão-presente")]:
         render(tpl, slug, title=tit, description="", noindex=True)
     for c in LOJA.CATEGORIAS:
         items = [a for a in AFILIADOS if LOJA.na_categoria(a, c["slug"])]
@@ -432,7 +435,7 @@ def build():
     sm.append("</urlset>")
     (OUT / "sitemap.xml").write_text("\n".join(sm), encoding="utf-8")
     (OUT / "robots.txt").write_text(
-        f"User-agent: *\nAllow: /\nDisallow: /painel/\nDisallow: /admin/\nDisallow: /guia-gratuito/\nDisallow: /carrinho/\nDisallow: /finalizar/\nDisallow: /pedido/\nDisallow: /minha-conta/\n\nSitemap: {SITE_URL}/sitemap.xml\n",
+        f"User-agent: *\nAllow: /\nDisallow: /painel/\nDisallow: /admin/\nDisallow: /guia-gratuito/\nDisallow: /carrinho/\nDisallow: /finalizar/\nDisallow: /pedido/\nDisallow: /cartao-presente/\nDisallow: /minha-conta/\n\nSitemap: {SITE_URL}/sitemap.xml\n",
         encoding="utf-8")
     items = []
     for a in ARTICLES[:20]:

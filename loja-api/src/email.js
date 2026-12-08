@@ -52,7 +52,8 @@ export function emailPagamentoConfirmado(env, p, itens) {
 <p>Obrigado, ${esc(p.nome.split(" ")[0])}! O Mercado Pago confirmou o pagamento do seu pedido.</p>
 ${tabelaItens(itens)}
 <p style="text-align:right"><b>Total pago: ${brl(p.total)}</b></p>
-${p.modalidade === "prevenda" ? `<p>Sua peça entra no lote de produção. Prazo máximo estimado de envio: até ${esc(p.prazo_ate_br)}. Avisaremos por e-mail em cada etapa.</p>` : "<p>Vamos separar e enviar seu pedido. Você recebe o código de rastreio por e-mail.</p>"}
+${p.modalidade === "prevenda" ? `<p>Sua peça entra no lote de produção. Prazo máximo estimado de envio: até ${esc(p.prazo_ate_br)}. Avisaremos por e-mail em cada etapa.</p>
+<p><b>É presente?</b> Imprima o <a href="${env.SITE_URL}/cartao-presente/?c=${encodeURIComponent(p.codigo)}&t=${encodeURIComponent(p.token)}">cartão-presente</a> (ou salve em PDF) para entregar enquanto a peça não chega. Ele não mostra preço.</p>` : "<p>Vamos separar e enviar seu pedido. Você recebe o código de rastreio por e-mail.</p>"}
 <p><a href="${link}" style="display:inline-block;background:#F4A62A;color:#2A1D1B;padding:12px 18px;border-radius:999px;text-decoration:none;font-weight:700">Acompanhar pedido</a></p>`);
 }
 

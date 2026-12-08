@@ -9,7 +9,7 @@
     <aside class="cart-resumo" data-cart-resumo hidden>
       <h2>Resumo</h2>
       <dl><dt>Subtotal</dt><dd data-subtotal></dd><dt>Frete</dt><dd data-frete></dd><dt class="tot">Total</dt><dd class="tot" data-total></dd></dl>
-      <div class="prev-box" data-prev-aviso hidden><p><b>Pedido de pré-venda.</b> Produção depois da confirmação do pagamento. Envio do 1º lote em até <b data-prazo-dias>30</b> dias, até <b data-prazo-data></b>. Você pode cancelar e ser reembolsado até a produção começar.</p></div>
+      <div class="prev-box" data-prev-aviso hidden><p><b>Pedido de pré-venda.</b> Produção depois da confirmação do pagamento. Envio do 1º lote em até <b data-prazo-dias>30</b> dias, até <b data-prazo-data></b>. Você pode cancelar e ser reembolsado até a produção começar.</p>{% if natal_presente %}<p><b>É presente de Natal?</b> Depois do pagamento, você imprime um cartão-presente sem preço para entregar no dia.</p>{% endif %}</div>
       <a class="btn btn-amber" href="{{ url('finalizar') }}" data-ir-finalizar>Continuar para os dados de entrega</a>
       <p class="small">Pagamento pelo Mercado Pago: PIX, cartão de crédito e outros meios. A confirmação vem do Mercado Pago, não desta página.</p>
     </aside>

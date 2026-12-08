@@ -318,6 +318,7 @@
         ${idx >= 0 ? `<ol class="ped-etapas">${ETAPAS.map((s, i) => `<li class="${i <= idx ? "ok" : ""}">${NOMES[s]}</li>`).join("")}</ol>` : ""}
         ${p.status === "aguardando_pagamento" ? `<div class="prev-box"><p>Ainda não recebemos a confirmação do pagamento pelo Mercado Pago. Se você pagou com PIX, a confirmação costuma chegar em instantes; esta página atualiza sozinha.</p>${p.checkout_url ? `<a class="btn btn-amber" href="${esc(p.checkout_url)}">Pagar agora</a>` : ""}</div>` : ""}
         ${p.modalidade === "prevenda" && p.prazo_ate && ["pago", "em_producao"].includes(p.status) ? `<p><b>Pré-venda:</b> envio previsto até ${esc(p.prazo_ate.split("-").reverse().join("/"))}.</p>` : ""}
+        ${p.modalidade === "prevenda" && ["pago", "em_producao"].includes(p.status) ? `<div class="prev-box cartao-cta"><p><b>É presente?</b> A peça chega depois, mas você já pode entregar um cartão-presente impresso, sem preço, com o nome de quem vai ganhar.</p><a class="btn btn-amber" href="${link("cartao-presente")}?c=${encodeURIComponent(c)}&t=${encodeURIComponent(t)}">Abrir cartão-presente</a></div>` : ""}
         ${p.rastreio ? `<p><b>Rastreio:</b> ${esc(p.rastreio)} · <a href="https://rastreamento.correios.com.br/app/index.php" target="_blank" rel="noopener">Correios</a></p>` : ""}
         <div class="ped-itens">${p.itens.map(i => `<p>${i.qtd}× ${esc(i.nome)} · ${esc(i.cor)} · ${esc(i.tamanho)} <b>${reais(i.preco_unit * i.qtd)}</b></p>`).join("")}
         <p>Frete ${reais(p.frete)} · <b>Total ${reais(p.total)}</b></p></div>
@@ -340,6 +341,52 @@
     }
     carregar();
   }
+
+  /* ---------------------------------------------------------------- cartão-presente (imprimir ou salvar em PDF) */
+  const cartaoEl = $("[data-cartao]");
+  if (cartaoEl) (async () => {
+    const c = qs.get("c"), t = qs.get("t");
+    if (!c || !t || !API) { cartaoEl.innerHTML = `<p>Abra o cartão pelo link do seu pedido, ou <a href="${link("minha-conta")}">recupere o link do pedido</a>.</p>`; return; }
+    let j;
+    try { j = await (await fetch(`${API}/api/pedidos/${encodeURIComponent(c)}?t=${encodeURIComponent(t)}`)).json(); } catch (e) { cartaoEl.innerHTML = "<p>Falha de conexão. Recarregue a página.</p>"; return; }
+    if (!j.ok) { cartaoEl.innerHTML = `<p>${esc(j.erro)}</p>`; return; }
+    const p = j.pedido;
+    if (!["pago", "em_producao", "enviado", "entregue"].includes(p.status)) {
+      cartaoEl.innerHTML = `<p>O cartão é liberado assim que o Mercado Pago confirmar o pagamento. <a href="${link("pedido")}?c=${encodeURIComponent(c)}&t=${encodeURIComponent(t)}">Ver o pedido</a></p>`; return;
+    }
+    const natal = cartaoEl.dataset.natal === "1";
+    const patas = p.itens.some(i => /patas/.test(i.produto_id || i.sku || ""));
+    const ate = p.prazo_ate ? p.prazo_ate.split("-").reverse().join("/") : "";
+    cartaoEl.innerHTML = `<form class="cartao-form no-print">
+        <label>Título <input name="titulo" maxlength="40" value="${natal ? "Feliz Natal!" : "Um presente para você"}"></label>
+        <div class="g2"><label>Para <input name="para" maxlength="40" placeholder="Nome de quem ganha"></label><label>De <input name="de" maxlength="40" placeholder="Seu nome"></label></div>
+        <label>Mensagem (opcional) <textarea name="msg" maxlength="220" rows="3" placeholder="Escreva um recado curto"></textarea></label>
+        <p><button type="button" class="btn btn-amber" data-imprimir>Imprimir ou salvar em PDF</button></p>
+        <p class="small">O que você escreve aqui fica só neste aparelho: nada é enviado para a loja. No celular, escolha "Salvar como PDF" na tela de impressão para mandar pelo WhatsApp.</p>
+      </form>
+      <article class="cartao" aria-label="Cartão-presente">
+        <p class="cartao-marca">Por Trás do Focinho</p>
+        <h2 data-c="titulo"></h2>
+        <p class="cartao-para" data-c="para"></p>
+        <p>Você ganhou:</p>
+        <ul class="cartao-itens">${p.itens.map(i => `<li><b>${esc(i.nome)}</b>${i.cor || i.tamanho ? ` · ${esc([i.cor, i.tamanho].filter(Boolean).join(" · "))}` : ""}${i.qtd > 1 ? ` · ${i.qtd} unidades` : ""}</li>`).join("")}</ul>
+        ${p.modalidade === "prevenda" && ["pago", "em_producao"].includes(p.status) ? `<p class="cartao-prazo">Sua peça está sendo feita especialmente para você${ate ? ` e sai para entrega até <b>${esc(ate)}</b>` : ""}.</p>` : ""}
+        ${patas ? `<p class="cartao-causa">Este presente também ajuda animais: parte do valor vai para ações de apoio animal da campanha Patas que Transformam.</p>` : ""}
+        <p class="cartao-msg" data-c="msg"></p>
+        <p class="cartao-de" data-c="de"></p>
+        <p class="cartao-rodape">portrasdofocinho.com · pedido ${esc(p.codigo)}</p>
+      </article>`;
+    const f = $(".cartao-form", cartaoEl);
+    const sync = () => {
+      const v = k => f.elements[k].value.trim();
+      $('[data-c="titulo"]', cartaoEl).textContent = v("titulo") || (natal ? "Feliz Natal!" : "Um presente para você");
+      $('[data-c="para"]', cartaoEl).textContent = v("para") ? "Para " + v("para") : "";
+      $('[data-c="msg"]', cartaoEl).textContent = v("msg");
+      $('[data-c="de"]', cartaoEl).textContent = v("de") ? "Com carinho, " + v("de") : "";
+    };
+    f.addEventListener("input", sync); sync();
+    $("[data-imprimir]", cartaoEl).onclick = () => { gtagEv("gift_card_print", { natal: natal ? 1 : 0 }); window.print(); };
+  })();
 
   /* ---------------------------------------------------------------- minha conta */
   const meus = $("[data-meus-pedidos]");

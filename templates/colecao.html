@@ -6,6 +6,7 @@
   {{ m.crumbs([("Início", url('')), ("Nossa coleção", None)]) }}
   {% if COLECAO %}
   {% if COLECAO | rejectattr("aprovado") | list %}<div class="aviso-prop"><b>Prévia interna:</b> os modelos marcados como “Proposta” ainda aguardam a aprovação do dono e não aparecem no site publicado.</div>{% endif %}
+  {% if natal_presente %}{{ m.aviso_natal_presente() }}{% endif %}
   {% for tipo, nome in [("camiseta", "Camisetas"), ("moletom", "Moletons"), ("bone", "Bonés")] %}
   {% set itens = COLECAO | selectattr("tipo", "equalto", tipo) | list %}
   {% if itens %}<div class="sec-head"><h2>{{ nome }}</h2></div><div class="pgrid">{% for pr in itens %}{{ m.prod_card(pr, "colecao-" ~ tipo) }}{% endfor %}</div>{% endif %}
