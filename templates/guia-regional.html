@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% import "_guia.html" as g %}
+{% block schema %}{{ g.head() }}
+<script type="application/ld+json">{{ {"@context": "https://schema.org", "@type": "ItemList", "name": titulo, "itemListElement": itens_ld} | tojson }}</script>{% endblock %}
+{% block bodyclass %}guia{% endblock %}
+{% block main %}
+<section class="gp-hero">
+  {% if cat %}{{ m.crumbs([("Início", url('')), ("Guia Pet", url('guia-pet')), (cidade.nome, url('guia-pet/' ~ cidade.slug)), (cat.nome, None)]) }}{% else %}{{ m.crumbs([("Início", url('')), ("Guia Pet", url('guia-pet')), (cidade.nome, None)]) }}{% endif %}
+  {{ g.marca() }}
+  <h1>{{ titulo }}</h1>
+  <p class="lead">{{ lead }}</p>
+  {% if cats %}<div class="gp-cats" role="list">{% for k in cats %}<a role="listitem" href="{{ url('guia-pet/' ~ cidade.slug ~ '/categoria/' ~ k.slug) }}"{% if cat and cat.slug == k.slug %} aria-pressed="true"{% endif %}>{{ k.nome }} ({{ k.n }})</a>{% endfor %}</div>{% endif %}
+</section>
+<div class="gp-layout com-mapa" data-gp-regional>
+  <div>
+    {% if patrocinados %}<section class="gp-patro" aria-label="Anúncios patrocinados" style="margin-bottom:18px"><div class="gp-sec-h"><span class="gp-label">Patrocinado</span><span class="small">Anúncio pago. Não é recomendação técnica.</span></div><div class="gp-list">{% for c in patrocinados %}{{ g.card(c) }}{% endfor %}</div></section>{% endif %}
+    <div class="gp-sec-h"><h2>{{ clinicas | length }} {{ "estabelecimento" if clinicas | length == 1 else "estabelecimentos" }}</h2><span class="small">Ordem alfabética</span></div>
+    <div class="gp-list">{% for c in clinicas %}{{ g.card(c) }}{% endfor %}</div>
+    {% if bairros | length > 1 %}<h2 style="margin-top:28px">Bairros</h2><p>{% for b, n in bairros %}{{ b }} ({{ n }}){% if not loop.last %} · {% endif %}{% endfor %}</p>{% endif %}
+    {% if cidade.destaque_texto %}<p>{{ cidade.destaque_texto }}</p>{% endif %}
+    {{ g.aviso() }}
+    <p><a class="btn btn-gp" href="{{ url('guia-pet') }}">Buscar por bairro, CEP ou localização</a> <a class="btn btn-ghost" href="{{ url('anuncie-sua-clinica') }}">Anuncie sua clínica</a></p>
+  </div>
+  <div class="gp-map" data-gp-mapa role="region" aria-label="Mapa"></div>
+</div>
+<script type="application/json" id="gp-pontos">{{ pontos | tojson }}</script>
+{% endblock %}

@@ -1,0 +1,61 @@
+{% extends "base.html" %}
+{% import "_guia.html" as g %}
+{% set capa = c.fotos[0] if c.fotos else None %}
+{% set DIAS = {"seg_sex": "Segunda a sexta", "sab": "Sábado", "dom": "Domingo", "feriados": "Feriados"} %}
+{% block schema %}{{ g.head() }}
+{% set ld = {"@context": "https://schema.org", "@type": "VeterinaryCare" if c.categoria in ["clinicas", "hospitais", "24h", "especialistas", "fisioterapia"] else "LocalBusiness",
+  "name": c.nome, "url": abs_url(c.url), "description": c.descricao_seo or c.resumo,
+  "address": {"@type": "PostalAddress", "streetAddress": c.endereco.split(' · ')[0] if c.endereco else "", "addressLocality": c.cidade, "addressRegion": c.uf, "postalCode": c.cep, "addressCountry": "BR"}} %}
+{% if c.telefone %}{% set _ = ld.update({"telephone": c.telefone}) %}{% endif %}
+{% if c.lat is not none %}{% set _ = ld.update({"geo": {"@type": "GeoCoordinates", "latitude": c.lat, "longitude": c.lng}}) %}{% endif %}
+{% if capa %}{% set _ = ld.update({"image": [capa.url]}) %}{% endif %}
+{% set redes = [] %}{% if c.instagram %}{% set _ = redes.append("https://www.instagram.com/" ~ c.instagram ~ "/") %}{% endif %}{% if c.facebook %}{% set _ = redes.append(c.facebook) %}{% endif %}{% if c.site %}{% set _ = redes.append(c.site) %}{% endif %}
+{% if redes %}{% set _ = ld.update({"sameAs": redes}) %}{% endif %}
+{% if c.h24 %}{% set _ = ld.update({"openingHoursSpecification": [{"@type": "OpeningHoursSpecification", "dayOfWeek": ["Monday","Tuesday","Wednesday","Thursday","Friday","Saturday","Sunday"], "opens": "00:00", "closes": "23:59"}]}) %}{% endif %}
+<script type="application/ld+json">{{ ld | tojson }}</script>
+<script type="application/ld+json">{{ {"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [
+  {"@type": "ListItem", "position": 1, "name": "Guia Pet", "item": abs_url('guia-pet')},
+  {"@type": "ListItem", "position": 2, "name": c.cidade, "item": abs_url('guia-pet/' ~ c.cidade_slug)},
+  {"@type": "ListItem", "position": 3, "name": c.nome, "item": abs_url(c.url)}]} | tojson }}</script>{% endblock %}
+{% block bodyclass %}guia{% endblock %}
+{% block main %}
+<div class="band" data-gp-perfil="{{ c.id }}">
+  {{ m.crumbs([("Início", url('')), ("Guia Pet", url('guia-pet')), (c.cidade, url('guia-pet/' ~ c.cidade_slug)), (c.nome, None)]) }}
+  {% if capa %}<img class="gp-perfil-capa" src="{{ capa.url }}" alt="Fachada ou ambiente de {{ c.nome }}" width="1200" height="525">{% endif %}
+  <header style="margin:18px 0">
+    {{ g.marca(18) }} {% if c.selo %}<span class="gp-selo" title="Plano de anúncio contratado pelo estabelecimento">Anunciante · {{ c.selo }}</span>{% endif %}
+    <h1 style="margin-top:8px">{{ c.nome }}</h1>
+    <p class="small">{{ [c.bairro, c.cidade ~ '/' ~ c.uf] | select | join(' · ') }}{% if c.crmv_verificado %} · CRMV do responsável técnico conferido pela equipe{% endif %}</p>
+    <ul class="gp-tags">{% if c.h24 %}<li class="urg">Atendimento 24h</li>{% endif %}{% if c.emergencia %}<li class="urg">Emergência</li>{% endif %}{% for s in c.especialidades %}<li>{{ s }}</li>{% endfor %}</ul>
+  </header>
+  <div class="gp-perfil">
+    <div>
+      {% if c.descricao %}<section class="prose">{% for par in c.descricao.split('\n\n') %}<p>{{ par }}</p>{% endfor %}</section>{% endif %}
+      {% if c.servicos %}<h2>Serviços</h2><ul class="gp-tags">{% for s in c.servicos %}<li>{{ s }}</li>{% endfor %}</ul>{% endif %}
+      {% if c.fotos | length > 1 %}<h2>Fotos</h2><div class="gp-gal">{% for f in c.fotos %}<img src="{{ f.url }}" alt="{{ c.nome }}: {{ f.tipo }}" loading="lazy" width="400" height="300">{% endfor %}</div>{% endif %}
+      {{ g.aviso() }}
+    </div>
+    <aside>
+      <div class="box">
+        <h2 style="font-size:22px">Contato</h2>
+        <div class="gp-cta-fixo">
+          {% if c.whatsapp %}<a class="btn wpp" style="background:#1FA855;color:#fff" href="{{ g.wa(c.whatsapp) }}" target="_blank" rel="noopener" data-ev="whatsapp">WhatsApp</a>{% endif %}
+          {% if c.telefone %}<a class="btn btn-gp-ghost" href="tel:+55{{ c.telefone | replace('(', '') | replace(')', '') | replace(' ', '') | replace('-', '') }}" data-ev="telefone">Ligar {{ c.telefone }}</a>{% endif %}
+        </div>
+        {% if c.endereco %}<p style="margin-top:12px"><b>Endereço</b><br>{{ c.endereco }}{% if c.cep %}<br>CEP {{ c.cep }}{% endif %}</p>{% endif %}
+        <p><a class="btn btn-gp" href="https://www.google.com/maps/dir/?api=1&amp;destination={{ (c.lat ~ ',' ~ c.lng) if c.lat is not none else (c.endereco | urlencode) }}" target="_blank" rel="noopener" data-ev="rota">Como chegar</a></p>
+        {% if c.lat is not none %}<div class="gp-map" style="height:220px" data-gp-mapa-perfil data-lat="{{ c.lat }}" data-lng="{{ c.lng }}" data-nome="{{ c.nome }}" role="region" aria-label="Mapa"></div>{% endif %}
+        {% if c.site or c.instagram or c.facebook %}<p style="margin-top:12px">{% if c.site %}<a href="{{ c.site }}" target="_blank" rel="noopener nofollow" data-ev="site">Site</a> {% endif %}{% if c.instagram %}<a href="https://www.instagram.com/{{ c.instagram }}/" target="_blank" rel="noopener nofollow" data-ev="instagram">Instagram</a> {% endif %}{% if c.facebook %}<a href="{{ c.facebook }}" target="_blank" rel="noopener nofollow">Facebook</a>{% endif %}</p>{% endif %}
+      </div>
+      <div class="box" style="margin-top:14px">
+        <h2 style="font-size:22px">Horários</h2>
+        {% if c.h24 %}<p><b>Atendimento 24 horas</b> (informado pelo estabelecimento e confirmado pela equipe).</p>{% endif %}
+        <table class="gp-hor-t">{% for k, rot in DIAS.items() %}{% if c.horarios.get(k) %}<tr><td>{{ rot }}</td><td>{{ c.horarios[k] }}</td></tr>{% endif %}{% endfor %}</table>
+        <p class="small">Confirme o horário antes de ir, principalmente em feriados.</p>
+        {% if c.rt %}<p class="small">Responsável técnico: {{ c.rt }}{% if c.crmv %} · {{ c.crmv }}{% endif %}</p>{% endif %}
+      </div>
+      {{ m.share(c.nome ~ " no Guia Pet do Por Trás do Focinho", abs_url(c.url)) }}
+    </aside>
+  </div>
+</div>
+{% endblock %}

@@ -6,7 +6,7 @@ const base = env => env.MP_API_BASE || "https://api.mercadopago.com";
 
 export const mpConfigurado = env => Boolean(env.MP_ACCESS_TOKEN);
 
-async function mpFetch(env, path, opts = {}) {
+export async function mpFetch(env, path, opts = {}) {
   const r = await fetch(base(env) + path, {
     ...opts,
     headers: { authorization: `Bearer ${env.MP_ACCESS_TOKEN}`, "content-type": "application/json", ...(opts.headers || {}) },

@@ -76,7 +76,7 @@ http.createServer(async (req, res) => {
       const r = await simuladorMP(req, url, raw ? JSON.parse(raw) : null);
       if (r) { res.writeHead(r.status, Object.fromEntries(r.headers)); return res.end(Buffer.from(await r.arrayBuffer())); }
     }
-    if (url.pathname.startsWith("/api/") || url.pathname === "/gestao") {
+    if (url.pathname.startsWith("/api/") || url.pathname === "/gestao" || url.pathname === "/gestao/guia") {
       const r = await worker.fetch(new Request(url, { method: req.method, headers: req.headers, body: ["GET", "HEAD"].includes(req.method) ? undefined : raw }), env);
       const h = Object.fromEntries(r.headers); res.writeHead(r.status, h); return res.end(Buffer.from(await r.arrayBuffer()));
     }

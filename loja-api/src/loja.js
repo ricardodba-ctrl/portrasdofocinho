@@ -1,6 +1,7 @@
 // Regras da loja: catálogo, disponibilidade, checkout, webhook, acompanhamento, cancelamento e fila de espera.
 import { json, erro, agoraISO, hoje, aleatorio, tokenHex, emailValido, limpa, soDigitos, cpfValido, utmLimpo, dataMais } from "./util.js";
 import { mpConfigurado, criarPreferencia, buscarPagamento, assinaturaValida, statusDoPedido, reembolsar } from "./mercadopago.js";
+import { topicoGuia, webhookGuia, pagamentoGuia } from "./guia.js";
 import { enviarEmail, emailPedidoRecebido, emailPagamentoConfirmado, emailFilaConfirmacao, emailStatus } from "./email.js";
 
 export const STATUS_TEXTO = {
@@ -211,6 +212,7 @@ export async function webhookMercadoPago(env, db, req) {
   try { body = await req.json(); } catch { /* corpo vazio */ }
   const tipo = body.type || u.searchParams.get("type") || u.searchParams.get("topic");
   const dataId = String((body.data && body.data.id) || u.searchParams.get("data.id") || u.searchParams.get("id") || "");
+  if (dataId && topicoGuia(tipo)) return webhookGuia(env, db, req, tipo, dataId); // Guia Pet: assinaturas recorrentes
   if (tipo !== "payment" || !dataId) return json({ ok: true, ignorado: true });
   if (!(await assinaturaValida(env, req, dataId))) return erro(401, "assinatura inválida");
   return processarPagamento(env, db, dataId);
@@ -226,6 +228,7 @@ export async function processarPagamento(env, db, paymentId) {
     throw e;
   }
   const codigo = pg.external_reference;
+  if (String(codigo || "").startsWith("GP-")) return pagamentoGuia(env, db, pg, null); // Guia Pet (Pix mensal)
   const pedido = codigo && await db.prepare("SELECT * FROM pedidos WHERE codigo = ?").bind(codigo).first();
   const valor = Math.round(Number(pg.transaction_amount) * 100);
   const ins = await db.prepare("INSERT INTO eventos_pagamento (provedor, pagamento_id, status, pedido_codigo, valor, bruto) VALUES ('mercadopago', ?, ?, ?, ?, ?) ON CONFLICT DO NOTHING")

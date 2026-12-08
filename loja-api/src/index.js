@@ -4,6 +4,9 @@ import { catalogo, campanha, checkout, webhookMercadoPago, verPedido, cancelarPe
 import { autenticado, login, logout, rotaAdmin, integracoes } from "./admin.js";
 import { paginaGestao } from "./gestao.js";
 import { registrarEvento, sincronizarGoogleAds, parearGoogleAds } from "./ecossistema.js";
+import { rotaGuia, rotinaGuia } from "./guia-rotas.js";
+import { rotaAdminGuia } from "./guia-admin.js";
+import { paginaGuia } from "./guia-painel.js";
 
 const METRICAS_OK = new Set(["view_item", "click_oferta", "add_to_cart", "begin_checkout", "view_cart"]);
 
@@ -11,7 +14,7 @@ function cors(env, req) {
   const origem = req.headers.get("origin") || "";
   const permitidas = (env.SITE_ORIGINS || env.SITE_URL || "").split(",").map(s => s.trim().replace(/\/$/, "")).filter(Boolean);
   if (!permitidas.includes(origem)) return {};
-  return { "access-control-allow-origin": origem, "access-control-allow-methods": "GET, POST, OPTIONS", "access-control-allow-headers": "content-type", "access-control-max-age": "86400", vary: "origin" };
+  return { "access-control-allow-origin": origem, "access-control-allow-methods": "GET, POST, PUT, DELETE, OPTIONS", "access-control-allow-headers": "content-type", "access-control-max-age": "86400", vary: "origin" };
 }
 
 const comHeaders = (resp, extra) => {
@@ -31,6 +34,8 @@ async function rotear(req, env) {
 
   if (path === "/gestao") return new Response(paginaGestao(), { headers: { "content-type": "text/html; charset=utf-8", "cache-control": "no-store", "x-frame-options": "DENY",
     "content-security-policy": "default-src 'self'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src * data:; connect-src 'self'; frame-ancestors 'none'" } });
+  if (path === "/gestao/guia") return new Response(paginaGuia(), { headers: { "content-type": "text/html; charset=utf-8", "cache-control": "no-store", "x-frame-options": "DENY",
+    "content-security-policy": "default-src 'self'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; frame-ancestors 'none'" } });
   if (partes[0] !== "api") return erro(404, "Não encontrado.");
 
   const r = partes[1];
@@ -46,6 +51,7 @@ async function rotear(req, env) {
   }
   if (r === "fila" && m === "POST") return entrarNaFila(env, db, await req.json().catch(() => ({})));
   if (r === "ev" && m === "POST") return registrarEvento(env, db, req);
+  if (r === "guia") return rotaGuia(env, db, req, partes.slice(2));
   if (r === "integracoes" && partes[2] === "google-ads" && partes[3] === "parear" && m === "POST") return parearGoogleAds(env, db, req);
   if (r === "integracoes" && partes[2] === "google-ads" && !partes[3] && m === "POST") return sincronizarGoogleAds(env, db, req);
   if (r === "metricas" && m === "POST") {
@@ -61,6 +67,7 @@ async function rotear(req, env) {
     if (partes[2] === "login" && m === "POST") return login(env, db, req);
     if (partes[2] === "logout" && m === "POST") return logout();
     if (!(await autenticado(env, req))) return erro(401, "Faça login.");
+    if (partes[2] === "guia") return rotaAdminGuia(env, db, req, partes.slice(3));
     return rotaAdmin(env, db, req, partes.slice(2));
   }
   return erro(404, "Rota não encontrada.");
@@ -79,5 +86,8 @@ export default {
       return comHeaders(erro(500, "Erro interno. Nenhuma cobrança foi feita por causa dele."), c);
     }
   },
-  async scheduled(_ev, env) { await expirarPendentes(env.DB); },
+  async scheduled(_ev, env) {
+    await expirarPendentes(env.DB);
+    try { console.log("guia", JSON.stringify(await rotinaGuia(env, env.DB))); } catch (e) { console.error("guia rotina", e && e.stack || e); }
+  },
 };

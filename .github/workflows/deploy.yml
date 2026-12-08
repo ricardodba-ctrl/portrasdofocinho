@@ -26,7 +26,7 @@ jobs:
         with:
           node-version: "24"
       - name: Testes da API da loja (simulador, sem cobrança)
-        run: node --test loja-api/test/api.test.js
+        run: node --test loja-api/test/api.test.js loja-api/test/guia.test.js
       - run: python3 build.py
       - name: Verificar site (URLs antigas, afiliados, links, arte não aprovada)
         run: python3 tools/verificar_site.py

@@ -1,0 +1,64 @@
+{% extends "base.html" %}
+{% import "_guia.html" as g %}
+{% block schema %}{{ g.head() }}
+<script type="application/ld+json">{{ {"@context": "https://schema.org", "@type": "Service", "name": "Guia Pet: anúncio para clínicas veterinárias", "provider": {"@type": "Organization", "name": cfg.site.name, "url": abs_url('')}, "areaServed": "São Bernardo do Campo e região do ABC, SP",
+  "offers": GUIA.planos | map(attribute='ld') | list} | tojson }}</script>{% endblock %}
+{% block bodyclass %}guia{% endblock %}
+{% block main %}
+<section class="gp-hero">
+  {{ m.crumbs([("Início", url('')), ("Guia Pet", url('guia-pet')), ("Anuncie sua clínica", None)]) }}
+  {{ g.marca() }}
+  <h1 style="max-width:22ch">Sua clínica pode ser encontrada por milhares de pessoas que amam seus pets.</h1>
+  <p class="lead">O Guia Pet é o diretório de clínicas veterinárias e serviços pet do Por Trás do Focinho, um portal sobre comportamento, saúde e vida com cães e gatos. Começamos por São Bernardo do Campo e o ABC.</p>
+  <p style="display:flex;flex-wrap:wrap;gap:10px;margin-top:18px"><a class="btn btn-amber" href="{{ url('guia-pet/assinar') }}?plano=destaque">QUERO DIVULGAR MINHA CLÍNICA</a><a class="btn btn-ig" href="#planos">CONHECER OS PLANOS</a></p>
+</section>
+
+<section class="band">
+  <h2>O que a sua clínica ganha</h2>
+  <div class="gp-beneficios">
+    <div><h3>Perfil profissional</h3><p>Página própria com fotos, serviços, horários, mapa e botões de WhatsApp, telefone e rota, escrita e revisada pela nossa equipe.</p></div>
+    <div><h3>Presença na busca local</h3><p>Tutores buscam por cidade, bairro, CEP, especialidade, 24h e emergência. Sua clínica aparece na busca da sua cidade.</p></div>
+    <div><h3>Dados claros</h3><p>Nos planos Destaque e Exclusivo, você recebe visualizações e cliques no WhatsApp, no telefone, no site e na rota. Clique é clique: não prometemos consultas nem faturamento.</p></div>
+  </div>
+  <p class="small">Não garantimos número de clientes, de contatos ou de faturamento. O resultado depende da sua região, dos seus serviços e do seu atendimento.</p>
+</section>
+
+<section class="band band-tint">
+  <h2>Como funciona</h2>
+  <ol class="gp-steps">
+    <li><h3>Escolha o plano e pague</h3><p>Assinatura mensal no cartão, com renovação automática pelo Mercado Pago. Cancele quando quiser, sem multa.</p></li>
+    <li><h3>Preencha o formulário</h3><p>Depois da confirmação do pagamento, você recebe o link: dados, serviços, horários, fotos e apresentação. Dá para salvar e continuar depois.</p></li>
+    <li><h3>Nós produzimos e publicamos</h3><p>Nossa equipe revisa, confere o CRMV, monta o perfil e publica depois da aprovação. Você recebe o link por e-mail.</p></li>
+  </ol>
+  <p class="gp-destaque" style="margin-top:18px">Você não precisa criar anúncios… Nós fazemos isso para você.</p>
+</section>
+
+<section class="band" id="planos" data-gp-planos>
+  <h2>Planos</h2>
+  <p data-gp-aviso-vendas hidden class="gp-ok">As contratações abrem em breve. Escreva para <a href="mailto:{{ cfg.site.email }}?subject=Guia%20Pet">{{ cfg.site.email }}</a> para entrar na lista de lançamento.</p>
+  <div class="gp-planos">
+    {% for p in GUIA.planos %}
+    <article class="gp-plano{% if p.recomendado %} rec{% endif %}" data-plano="{{ p.id }}">
+      {% if p.recomendado %}<span class="gp-label" style="align-self:flex-start;background:var(--gp);color:#fff">Recomendado</span>{% endif %}
+      <h3 style="font-size:26px;margin:0">{{ p.nome }}</h3>
+      <p class="preco"><b>{{ brl(p.preco / 100) }}</b> <small>/mês</small></p>
+      <ul>{% for b in p.beneficios %}<li>{{ b }}</li>{% endfor %}</ul>
+      <a class="btn {{ 'btn-gp' if p.recomendado else 'btn-gp-ghost' }}" href="{{ url('guia-pet/assinar') }}?plano={{ p.id }}">CONTRATAR PLANO {{ p.nome | upper }}</a>
+    </article>
+    {% endfor %}
+  </div>
+  <p class="small">Valores mensais. Pagamento processado pelo Mercado Pago; não guardamos dados de cartão. O selo do plano aparece no perfil, sem valores. Destaques e espaços premium seguem a disponibilidade e são sempre identificados como patrocinados.</p>
+</section>
+
+<section class="band band-tint">
+  <h2>Perguntas frequentes</h2>
+  <details><summary><b>O perfil é publicado assim que eu pago?</b></summary><p>Não. Depois do pagamento você preenche o formulário, a equipe produz o perfil e publica só depois da revisão e da aprovação.</p></details>
+  <details><summary><b>Vocês recomendam as clínicas?</b></summary><p>Não. O Guia Pet é um espaço de anúncio. Mostramos que todos os estabelecimentos são anunciantes e separamos os patrocinados dos demais resultados. Publicidade não é recomendação técnica.</p></details>
+  <details><summary><b>Posso escrever o que quiser no perfil?</b></summary><p>As informações precisam ser verdadeiras e seguir as normas de publicidade do CFMV e do CRMV. Não publicamos depoimentos ou avaliações inventados, certificações sem comprovação, comparações de superioridade, promessas de resultado nem "24h" sem atendimento 24h de verdade. Veja as <a href="{{ url('guia-pet/termos') }}#publicidade">regras de publicidade</a>.</p></details>
+  <details><summary><b>Como cancelo?</b></summary><p>Pelo link da sua assinatura, a qualquer momento, sem multa. Não há novas cobranças e o perfil fica no ar até o fim do período já pago. Veja a <a href="{{ url('guia-pet/termos') }}#cancelamento">política de cancelamento</a>.</p></details>
+  <details><summary><b>Tem exclusividade na minha região?</b></summary><p>Não. Nenhum plano tem exclusividade geográfica absoluta: outras clínicas da região também podem anunciar.</p></details>
+  <details><summary><b>Pet shops, hotéis e adestradores podem anunciar?</b></summary><p>A prioridade do lançamento são clínicas, hospitais e atendimento de emergência. Os demais serviços pet podem escrever para <a href="mailto:{{ cfg.site.email }}?subject=Guia%20Pet">{{ cfg.site.email }}</a>.</p></details>
+  <p style="margin-top:18px"><a class="btn btn-gp" href="{{ url('guia-pet/assinar') }}?plano=destaque">QUERO DIVULGAR MINHA CLÍNICA</a></p>
+  <p class="small"><a href="{{ url('guia-pet/termos') }}">Termos do anunciante</a> · <a href="{{ url('guia-pet/privacidade') }}">Privacidade do Guia Pet</a></p>
+</section>
+{% endblock %}

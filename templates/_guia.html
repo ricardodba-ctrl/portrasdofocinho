@@ -1,0 +1,41 @@
+{# GUIA PET — peças comuns #}
+{% macro marca(tam=22) -%}
+<span class="gp-mark"><svg width="{{ tam }}" height="{{ tam }}" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2a7 7 0 0 0-7 7c0 5.2 7 13 7 13s7-7.8 7-13a7 7 0 0 0-7-7Zm-2.6 4.3a1.1 1.1 0 1 1 0 2.2 1.1 1.1 0 0 1 0-2.2Zm5.2 0a1.1 1.1 0 1 1 0 2.2 1.1 1.1 0 0 1 0-2.2ZM8 9a1 1 0 1 1 0 2 1 1 0 0 1 0-2Zm8 0a1 1 0 1 1 0 2 1 1 0 0 1 0-2Zm-4 1.4c1.6 0 3 1.5 3 2.7 0 .9-.8 1.3-1.6 1.3-.6 0-.9-.3-1.4-.3s-.8.3-1.4.3c-.8 0-1.6-.4-1.6-1.3 0-1.2 1.4-2.7 3-2.7Z"/></svg>Guia Pet</span>
+{%- endmacro %}
+
+{% macro head() -%}
+<link rel="stylesheet" href="{{ url('assets/guia.css') }}?v={{ gp_v }}">
+<script src="{{ url('assets/guia.js') }}?v={{ gp_v }}" defer></script>
+{%- endmacro %}
+
+{# Páginas com link privado (a=...&t=...): tira o token da barra de endereço antes do analytics carregar e não envia referrer. #}
+{% macro privada() -%}
+<meta name="referrer" content="no-referrer">
+<script>(function(){try{var k="gp-qs:"+location.pathname;if(location.search.indexOf("t=")>-1){sessionStorage.setItem(k,location.search);}var q=sessionStorage.getItem(k)||location.search;window.GP_QS=q;if(location.search)history.replaceState(null,"",location.pathname);}catch(e){window.GP_QS=location.search;}})();</script>
+{%- endmacro %}
+
+{% macro aviso() -%}
+<p class="gp-aviso">Todos os estabelecimentos do Guia Pet são anunciantes. As informações são fornecidas pelo estabelecimento e revisadas pela equipe do Por Trás do Focinho. O anúncio não é certificação, garantia nem recomendação técnica. <a href="{{ url('guia-pet/termos') }}#correcao">Corrigir ou retirar uma informação</a>.</p>
+{%- endmacro %}
+
+{% macro wa(n) -%}{% set d = n | replace(' ', '') %}https://wa.me/{{ '55' ~ d if d | length <= 11 else d }}?text={{ 'Olá! Encontrei vocês no Guia Pet do Por Trás do Focinho.' | urlencode }}{%- endmacro %}
+
+{% macro card(c) -%}
+{% set foto = c.fotos[0] if c.fotos else None %}
+<article class="gp-card" data-id="{{ c.id }}">
+  {% if foto %}<img src="{{ foto.url }}" alt="Foto de {{ c.nome }}" loading="lazy" width="150" height="130">{% else %}<div class="gp-ph"><svg width="40" height="40" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="10" r="6" fill="currentColor" opacity=".25"/></svg></div>{% endif %}
+  <div>
+    <h3><a href="{{ url(c.url) }}" data-ev="perfil">{{ c.nome }}</a></h3>
+    <p class="loc">{{ [c.bairro, c.cidade ~ '/' ~ c.uf] | select | join(' · ') }}</p>
+    {% if c.endereco %}<p class="gp-hor">{{ c.endereco }}</p>{% endif %}
+    {% if c.resumo %}<p class="res">{{ c.resumo }}</p>{% endif %}
+    <ul class="gp-tags">{% if c.h24 %}<li class="urg">24h</li>{% endif %}{% if c.emergencia %}<li class="urg">Emergência</li>{% endif %}{% for s in (c.especialidades or c.servicos)[:4] %}<li>{{ s }}</li>{% endfor %}</ul>
+  </div>
+  <div class="gp-acts">
+    {% if c.whatsapp %}<a class="btn wpp" href="{{ wa(c.whatsapp) }}" target="_blank" rel="noopener" data-ev="whatsapp">WhatsApp</a>{% endif %}
+    {% if c.telefone %}<a class="btn btn-gp-ghost" href="tel:+55{{ c.telefone | replace('(', '') | replace(')', '') | replace(' ', '') | replace('-', '') }}" data-ev="telefone">Ligar</a>{% endif %}
+    <a class="btn btn-gp-ghost" href="https://www.google.com/maps/dir/?api=1&amp;destination={{ (c.lat ~ ',' ~ c.lng) if c.lat is not none else (c.endereco | urlencode) }}" target="_blank" rel="noopener" data-ev="rota">Como chegar</a>
+    <a class="btn btn-gp" href="{{ url(c.url) }}">Conhecer clínica</a>
+  </div>
+</article>
+{%- endmacro %}

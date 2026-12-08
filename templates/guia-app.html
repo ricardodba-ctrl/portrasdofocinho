@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+{% import "_guia.html" as g %}
+{# Páginas de aplicativo do Guia Pet: contratar (checkout), área do assinante e formulário da clínica. #}
+{% block schema %}{% if tela != "assinar" %}{{ g.privada() }}{% endif %}{{ g.head() }}{% endblock %}
+{% block bodyclass %}guia{% endblock %}
+{% block main %}
+<section class="band">
+  {{ m.crumbs([("Início", url('')), ("Guia Pet", url('guia-pet')), (title, None)]) }}
+  {{ g.marca() }}
+  {% if tela == "assinar" %}
+  <h1>Contratar o Guia Pet</h1>
+  <p>Assinatura mensal com renovação automática no cartão, pelo ambiente seguro do Mercado Pago. Depois da confirmação do pagamento, enviamos o link do formulário da clínica.</p>
+  <div data-gp-assinar>
+    <form class="gp-form" novalidate>
+      <label>Plano<select name="plano">{% for p in GUIA.planos %}<option value="{{ p.id }}">{{ p.nome }} · {{ brl(p.preco / 100) }}/mês</option>{% endfor %}</select></label>
+      <div class="g2">
+        <label>Nome do estabelecimento *<input name="clinica" required autocomplete="organization"></label>
+        <label>Seu nome (responsável) *<input name="nome" required autocomplete="name"></label>
+        <label>E-mail *<input name="email" type="email" required autocomplete="email"></label>
+        <label>Telefone ou WhatsApp com DDD *<input name="telefone" inputmode="tel" required autocomplete="tel"></label>
+        <label>Cidade *<select name="cidade">{% for c in GUIA.cidades %}<option value="{{ c.nome }}" data-uf="{{ c.uf }}">{{ c.nome }}/{{ c.uf }}</option>{% endfor %}<option value="">Outra cidade…</option></select></label>
+        <label>UF<input name="uf" value="SP" maxlength="2"></label>
+      </div>
+      <label data-outra hidden>Qual cidade?<input name="cidade_outra"></label>
+      <label>Cupom (opcional)<input name="cupom" autocomplete="off" style="text-transform:uppercase"></label>
+      <fieldset data-pix hidden><legend><b>Forma de pagamento</b></legend><div class="gp-chk"><label><input type="radio" name="metodo" value="cartao" checked> Cartão (renovação automática)</label><label><input type="radio" name="metodo" value="pix"> Pix mensal (você paga a cada mês)</label></div></fieldset>
+      <label style="display:flex;gap:8px;font-weight:400"><input type="checkbox" name="aceite" style="width:auto"> <span>Li e aceito os <a href="{{ url('guia-pet/termos') }}" target="_blank">termos do anunciante</a> (inclui cancelamento e regras de publicidade) e a <a href="{{ url('guia-pet/privacidade') }}" target="_blank">política de privacidade do Guia Pet</a>.</span></label>
+      <button class="btn btn-gp" type="submit">Ir para o pagamento</button>
+      <p data-msg aria-live="polite"></p>
+      <p class="small">Não guardamos dados de cartão. A confirmação vem do Mercado Pago; voltar para esta página não confirma o pagamento. Cancele quando quiser, sem multa.</p>
+    </form>
+  </div>
+  {% elif tela == "assinatura" %}
+  <h1>Sua assinatura do Guia Pet</h1>
+  <div data-gp-assinatura aria-live="polite"><p class="small">Carregando…</p></div>
+  {% else %}
+  <h1>Cadastro da clínica</h1>
+  <p class="small">Preencha com calma: tudo é salvo automaticamente e você pode continuar depois pelo mesmo link. Campos com * são obrigatórios.</p>
+  <div data-gp-cadastro><p class="small">Carregando…</p></div>
+  {% endif %}
+  <p class="small" style="margin-top:24px">Dúvidas? <a href="mailto:{{ cfg.site.email }}?subject=Guia%20Pet">{{ cfg.site.email }}</a></p>
+</section>
+{% endblock %}

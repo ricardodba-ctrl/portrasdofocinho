@@ -15,6 +15,7 @@ from email.utils import format_datetime
 import subprocess, shutil as _sh
 import yaml, markdown
 import loja as LOJA
+import guia_build as GUIA_B
 from markupsafe import Markup, escape
 from jinja2 import Environment, FileSystemLoader
 
@@ -240,6 +241,9 @@ env.globals["asset_v"] = hashlib.sha1(b"".join((ROOT / f"static/assets/{f}").rea
 env.globals.update(COLECAO=COLECAO, PATAS=PATAS, AFILIADOS=AFILIADOS, LOJA_CATS=LOJA.CATEGORIAS, CAT_LOJA=LOJA.CAT_LOJA, na_categoria=LOJA.na_categoria, brl=LOJA.brl,
                    loja_cfg={"api": __import__("os").environ.get("PTF_API_URL") or (CFG.get("store") or {}).get("api_url", ""), "whatsapp": (CFG.get("store") or {}).get("whatsapp", "")})
 env.globals["related"] = related
+# Guia Pet: perfis publicados vêm da API da loja (só aprovados); sem API, nenhum perfil (nunca inventamos clínicas).
+GUIA = GUIA_B.carregar(env.globals["loja_cfg"]["api"], load("data/guia-pet.yaml"))
+env.globals.update(GUIA=GUIA, gp_v=GUIA_B.versao_assets())
 # Aviso do cartão-presente de Natal: aparece de 01/12 até 24/12 (o build diário tira sozinho depois).
 env.globals["natal_presente"] = TODAY.month == 12 and TODAY.day <= 24
 env.globals["prods"] = lambda ids: [PRODUCTS[i] for i in (ids or []) if i in PRODUCTS]
@@ -407,6 +411,7 @@ def build():
 
     render("home.html", "", title=CFG["site"]["name"] + ": achadinhos, moda pet e guias para cães e gatos",
            description=CFG["site"]["tagline"], is_home=True)
+    guia_urls = GUIA_B.gerar(GUIA, render, abs_url)
     render("painel.html", "painel", title="Painel editorial e de receita", description="", noindex=True)
     render("404.html", "404", title="Página não encontrada", description="", noindex=True)
     if MODE == "prod":
@@ -428,6 +433,7 @@ def build():
     urls += [(pr["path"], TODAY, "0.8") for pr in TODOS if pr["aprovado"]]
     if any(p["aprovado"] for p in PATAS):
         urls += [("colecao/patas-que-transformam", TODAY, "0.8")]
+    urls += [(u, TODAY, "0.8" if u.count("/") <= 1 else "0.6") for u in guia_urls]
     sm = ['<?xml version="1.0" encoding="UTF-8"?>',
           '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">']
     sm += [f"<url><loc>{abs_url(u)}</loc><lastmod>{d.isoformat()}</lastmod><priority>{p}</priority></url>"
@@ -435,7 +441,7 @@ def build():
     sm.append("</urlset>")
     (OUT / "sitemap.xml").write_text("\n".join(sm), encoding="utf-8")
     (OUT / "robots.txt").write_text(
-        f"User-agent: *\nAllow: /\nDisallow: /painel/\nDisallow: /admin/\nDisallow: /guia-gratuito/\nDisallow: /carrinho/\nDisallow: /finalizar/\nDisallow: /pedido/\nDisallow: /cartao-presente/\nDisallow: /minha-conta/\n\nSitemap: {SITE_URL}/sitemap.xml\n",
+        f"User-agent: *\nAllow: /\nDisallow: /painel/\nDisallow: /admin/\nDisallow: /guia-gratuito/\nDisallow: /carrinho/\nDisallow: /finalizar/\nDisallow: /pedido/\nDisallow: /cartao-presente/\nDisallow: /minha-conta/\nDisallow: /guia-pet/assinar/\nDisallow: /guia-pet/assinatura/\nDisallow: /guia-pet/cadastro/\n\nSitemap: {SITE_URL}/sitemap.xml\n",
         encoding="utf-8")
     items = []
     for a in ARTICLES[:20]:

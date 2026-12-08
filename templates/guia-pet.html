@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+{% import "_guia.html" as g %}
+{% block schema %}{{ g.head() }}
+<script type="application/ld+json">{{ {"@context": "https://schema.org", "@type": "WebPage", "name": "Guia Pet: encontre um veterinário perto de você", "url": abs_url('guia-pet'), "isPartOf": {"@type": "WebSite", "name": cfg.site.name, "url": abs_url('')}} | tojson }}</script>{% endblock %}
+{% block bodyclass %}guia{% endblock %}
+{% block main %}
+<section class="gp-hero" data-gp-busca>
+  {{ m.crumbs([("Início", url('')), ("Guia Pet", None)]) }}
+  {{ g.marca() }}
+  <h1>Encontre um veterinário perto de você!</h1>
+  <p class="lead">Encontre os melhores serviços para cuidar de quem você ama: clínicas, hospitais, atendimento 24h e serviços pet, começando por São Bernardo do Campo e o ABC.</p>
+  <div class="gp-cats" role="group" aria-label="Categorias">
+    {% for c in GUIA.categorias %}<button type="button" data-cat="{{ c.slug }}" aria-pressed="false">{{ c.nome }}</button>{% endfor %}
+  </div>
+  <form class="gp-busca" role="search" action="" onsubmit="return false">
+    <div class="row">
+      <label>Cidade, bairro, CEP ou nome<input name="q" type="search" placeholder="Ex.: Rudge Ramos ou 09750-000" autocomplete="off"></label>
+      <label>Cidade<select name="cidade"><option value="">Todas</option>{% for c in GUIA.cidades %}<option value="{{ c.slug }}">{{ c.nome }}/{{ c.uf }}</option>{% endfor %}</select></label>
+      <label>Especialidade<select name="esp"><option value="">Todas</option>{% for k, v in GUIA.servicos.items() %}<option value="{{ k }}">{{ v }}</option>{% endfor %}</select></label>
+    </div>
+    <div class="gp-chk"><label><input type="checkbox" name="h24"> Aberto 24h</label><label><input type="checkbox" name="emerg"> Emergência</label></div>
+    <div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between">
+      <button type="button" class="gp-geo" data-gp-geo>📍 Usar minha localização</button>
+      <button class="btn btn-gp" type="submit">Buscar</button>
+    </div>
+    <p class="small" style="margin:0">A localização só é usada nesta busca, com a sua permissão, e não é guardada.</p>
+  </form>
+</section>
+<div class="gp-layout com-mapa">
+  <div data-gp-res aria-live="polite">
+    {% if GUIA.clinicas %}<div class="gp-list">{% for c in GUIA.clinicas %}{{ g.card(c) }}{% endfor %}</div>{% else %}<p class="small">Carregando estabelecimentos…</p>{% endif %}
+  </div>
+  <div class="gp-map" data-gp-mapa role="region" aria-label="Mapa dos estabelecimentos" hidden></div>
+</div>
+<section class="band band-tint">
+  <h2>Você é de uma clínica veterinária ou serviço pet?</h2>
+  <p>Apareça para tutores da sua cidade com um perfil profissional produzido pela nossa equipe. Você não precisa criar anúncios.</p>
+  <p><a class="btn btn-gp" href="{{ url('anuncie-sua-clinica') }}">Conhecer o Guia Pet para clínicas</a></p>
+  {% if GUIA.cidades_com_clinica %}<h3>Por cidade</h3><p>{% for c in GUIA.cidades_com_clinica %}<a href="{{ url('guia-pet/' ~ c.slug) }}">{{ c.nome }}</a>{% if not loop.last %} · {% endif %}{% endfor %}</p>{% endif %}
+  {{ g.aviso() }}
+  <p class="small">Em emergência, ligue antes para confirmar o atendimento. O conteúdo do Por Trás do Focinho não substitui a consulta com um médico-veterinário.</p>
+</section>
+{% endblock %}
