@@ -1,6 +1,9 @@
 // Painel de gestão (HTML + JS sem dependências), servido em /gestao pela própria API.
 export const paginaGestao = () => `<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex,nofollow"><title>Gestão · Por Trás do Focinho</title>
+<link rel="manifest" href="/gestao/manifest.webmanifest"><meta name="theme-color" content="#0E3B43">
+<link rel="apple-touch-icon" href="https://portrasdofocinho.com/assets/logo.png"><link rel="icon" href="https://portrasdofocinho.com/assets/logo.png">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="PTF Gestão">
 <style>
 :root{--teal:#0E3B43;--teal2:#1F6F78;--amber:#F4A62A;--pink:#F2557A;--cream:#FFF6E5;--ink:#15252B;--mute:#53666B;--line:#D7E4E3}
 *{box-sizing:border-box}body{margin:0;font:15px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif;color:var(--ink);background:#F6F8F8}
