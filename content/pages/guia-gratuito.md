@@ -55,4 +55,10 @@ noindex: true
 
 Quer ir além em cada item? Comece pelo [guia completo de comportamento canino](@comportamento-do-cachorro-guia-completo) e assista aos vídeos do canal [Por Trás do Focinho](https://www.youtube.com/@portrasdofocinho).
 
+<div class="box" markdown="1">
+**🐾 Para quem ama bicho:** a Coleção 01 Patas que Transformam tem só 100 peças numeradas, e uma parte fixa de cada uma vai para ações de apoio animal. Vai dar de presente? Logo depois do pagamento sai um cartão-presente para imprimir, sem preço.
+
+[Conhecer a Coleção 01](/colecao/patas-que-transformam/?utm_source=site&utm_medium=guia&utm_campaign=colecao01){.btn .btn-amber}
+</div>
+
 *Conteúdo informativo. Não substitui a orientação de um médico-veterinário.*

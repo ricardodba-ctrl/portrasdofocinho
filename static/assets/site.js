@@ -89,7 +89,7 @@
     try {
       await fetch(action, { method: "POST", body, mode: "no-cors" });
       const end = email.value.replace(/[<>&"]/g, "");
-      msg.innerHTML = '<b>Quase lá!</b> Enviamos um e-mail de <b>Por Trás do Focinho</b> para ' + end + '. Clique em <b>“Confirmar e receber o guia”</b> e o PDF chega em seguida. Não achou? Olhe em Promoções ou Spam. Enquanto isso, <a href="' + P.guide + '">leia o guia on-line</a>.';
+      msg.innerHTML = '<b>Quase lá!</b> Enviamos um e-mail de <b>Por Trás do Focinho</b> para ' + end + '. Clique em <b>“Confirmar e receber o guia”</b> e o PDF chega em seguida. Não achou? Olhe em Promoções ou Spam. Enquanto isso, <a href="' + P.guide + '">leia o guia on-line</a>.<br>🐾 Novidade: <a href="' + P.root + 'colecao/patas-que-transformam/?utm_source=site&utm_medium=newsletter&utm_campaign=colecao01">conheça a Coleção 01</a>, com 100 peças numeradas que ajudam a causa animal.';
       const nl = f.closest(".nl");
       track("generate_lead", { method: "newsletter", posicao: nl ? nl.className.replace(/^nl\s+/, "") : "outro", page: location.pathname }); ev("lead"); f.reset();
     } catch (err) { msg.textContent = "Não conseguimos enviar agora. Verifique sua conexão e tente de novo."; }
