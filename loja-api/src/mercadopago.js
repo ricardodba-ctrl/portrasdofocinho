@@ -91,6 +91,24 @@ export async function assinaturaValida(env, req, dataId) {
   return iguaisSeguro(esperado, partes.v1);
 }
 
+// Decide se um aviso de webhook segue para processamento.
+// A fonte da verdade é sempre a consulta à API do Mercado Pago com o nosso token (o corpo do aviso nunca é usado),
+// então um aviso sem assinatura válida só pode provocar uma reconsulta de um ID real da nossa conta.
+// Por isso, sem MP_WEBHOOK_ESTRITO=1, aceitamos avisos com assinatura que não confere (ex.: chave secreta
+// desatualizada), com ID em formato válido e limite por minuto. Com MP_WEBHOOK_ESTRITO=1, só com assinatura válida.
+const semAssinatura = { min: 0, n: 0 };
+export async function avisoAceito(env, req, dataId) {
+  const valida = await assinaturaValida(env, req, dataId);
+  if (valida) return { valida: true, aceito: true };
+  if (String(env.MP_WEBHOOK_ESTRITO || "") === "1") return { valida: false, aceito: false, motivo: "assinatura inválida" };
+  if (!/^[a-z0-9-]{1,64}$/i.test(String(dataId || ""))) return { valida: false, aceito: false, motivo: "id inválido" };
+  const min = Math.floor(Date.now() / 60000);
+  if (semAssinatura.min !== min) { semAssinatura.min = min; semAssinatura.n = 0; }
+  if (++semAssinatura.n > 60) return { valida: false, aceito: false, motivo: "limite de avisos sem assinatura" };
+  console.warn(`webhook MP sem assinatura válida (conferido na API): ${dataId}`);
+  return { valida: false, aceito: true };
+}
+
 // Tradução do status do Mercado Pago para o status do pedido.
 export function statusDoPedido(mpStatus) {
   return ({

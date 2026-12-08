@@ -1,6 +1,6 @@
 // Regras da loja: catálogo, disponibilidade, checkout, webhook, acompanhamento, cancelamento e fila de espera.
 import { json, erro, agoraISO, hoje, aleatorio, tokenHex, emailValido, limpa, soDigitos, cpfValido, utmLimpo, dataMais } from "./util.js";
-import { mpConfigurado, criarPreferencia, buscarPagamento, assinaturaValida, statusDoPedido, reembolsar } from "./mercadopago.js";
+import { mpConfigurado, criarPreferencia, buscarPagamento, avisoAceito, statusDoPedido, reembolsar } from "./mercadopago.js";
 import { topicoGuia, webhookGuia, pagamentoGuia } from "./guia.js";
 import { enviarEmail, emailPedidoRecebido, emailPagamentoConfirmado, emailFilaConfirmacao, emailStatus } from "./email.js";
 
@@ -214,7 +214,8 @@ export async function webhookMercadoPago(env, db, req) {
   const dataId = String((body.data && body.data.id) || u.searchParams.get("data.id") || u.searchParams.get("id") || "");
   if (dataId && topicoGuia(tipo)) return webhookGuia(env, db, req, tipo, dataId); // Guia Pet: assinaturas recorrentes
   if (tipo !== "payment" || !dataId) return json({ ok: true, ignorado: true });
-  if (!(await assinaturaValida(env, req, dataId))) return erro(401, "assinatura inválida");
+  const av = await avisoAceito(env, req, dataId);
+  if (!av.aceito) return erro(401, av.motivo);
   return processarPagamento(env, db, dataId);
 }
 

@@ -176,10 +176,22 @@ test("a página de retorno NÃO confirma pagamento: só o webhook confirma", asy
 });
 
 // ------------------------------------------------------------ webhook
-test("webhook com assinatura inválida ou antiga é recusado", async () => {
+test("webhook com assinatura inválida ou antiga é recusado no modo estrito", async () => {
   mp.pagamentos.set("9001", { id: 9001, status: "approved", external_reference: pedidoA.codigo, transaction_amount: pedidoA.total / 100, currency_id: "BRL", payment_type_id: "bank_transfer" });
-  assert.equal((await webhook("9001", { "x-signature": "ts=1,v1=abc", "x-request-id": "r" })).status, 401);
-  assert.equal((await webhook("9001", assinarWebhook("9001", "r", Date.now() - 3600_000))).status, 401);
+  env.MP_WEBHOOK_ESTRITO = "1";
+  try {
+    assert.equal((await webhook("9001", { "x-signature": "ts=1,v1=abc", "x-request-id": "r" })).status, 401);
+    assert.equal((await webhook("9001", assinarWebhook("9001", "r", Date.now() - 3600_000))).status, 401);
+  } finally { delete env.MP_WEBHOOK_ESTRITO; }
+  const p = await db.prepare("SELECT status FROM pedidos WHERE codigo = ?").bind(pedidoA.codigo).first();
+  assert.equal(p.status, "aguardando_pagamento");
+});
+
+test("webhook sem assinatura válida (modo padrão) só reconsulta o Mercado Pago: ID inexistente não muda nada", async () => {
+  const r = await webhook("77777", { "x-signature": "ts=1,v1=abc", "x-request-id": "r" });
+  assert.equal(r.status, 200);
+  assert.equal((await r.json()).ignorado, true);
+  assert.equal((await webhook("../x", { "x-signature": "ts=1,v1=abc", "x-request-id": "r" })).status, 401, "ID fora do formato");
   const p = await db.prepare("SELECT status FROM pedidos WHERE codigo = ?").bind(pedidoA.codigo).first();
   assert.equal(p.status, "aguardando_pagamento");
 });

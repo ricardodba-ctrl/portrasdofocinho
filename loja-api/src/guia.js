@@ -1,7 +1,7 @@
 // GUIA PET — rotas públicas: planos, assinatura (checkout), acompanhamento, formulário em 6 etapas, fotos,
 // busca, perfis publicados, métricas; webhooks do Mercado Pago e rotina diária (renovação, inadimplência).
 import { aleatorio, hoje, utmLimpo, cpfValido } from "./util.js";
-import { assinaturaValida, mpConfigurado } from "./mercadopago.js";
+import { avisoAceito, mpConfigurado } from "./mercadopago.js";
 import {
   json, erro, limpa, soDigitos, emailValido, slugify, SERVICOS, TIPOS_FOTO, DIAS, STATUS_CLINICA, STATUS_ASSINATURA,
   tokenValido, links, lerCfg, historico, mudarClinica, tarefa, notificar, avisarEquipe, salvarFoto, servirFoto, apagarFoto,
@@ -317,8 +317,9 @@ async function logWebhook(db, tipo, dataId, req, valida, resultado) {
 }
 
 export async function webhookGuia(env, db, req, tipo, dataId) {
-  const valida = await assinaturaValida(env, req, dataId);
-  if (!valida) { await logWebhook(db, tipo, dataId, req, false, "assinatura inválida"); return erro(401, "assinatura inválida"); }
+  const av = await avisoAceito(env, req, dataId);
+  const valida = av.valida;
+  if (!av.aceito) { await logWebhook(db, tipo, dataId, req, false, av.motivo); return erro(401, av.motivo); }
   let r;
   try {
     if (/preapproval$/.test(tipo)) r = await sincronizarPreapproval(env, db, await buscarAssinaturaMP(env, dataId));
@@ -331,9 +332,9 @@ export async function webhookGuia(env, db, req, tipo, dataId) {
     }
   } catch (e) {
     if (e.status === 404) r = { ignorado: "não encontrado no Mercado Pago" };
-    else { await logWebhook(db, tipo, dataId, req, true, "erro: " + e.message); throw e; }
+    else { await logWebhook(db, tipo, dataId, req, valida, "erro: " + e.message); throw e; }
   }
-  await logWebhook(db, tipo, dataId, req, true, JSON.stringify(r));
+  await logWebhook(db, tipo, dataId, req, valida, JSON.stringify(r));
   return json({ ok: true, ...r });
 }
 

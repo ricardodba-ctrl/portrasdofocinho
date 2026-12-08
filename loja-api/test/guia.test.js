@@ -152,12 +152,24 @@ test("voltar para a página de sucesso NÃO confirma: formulário só abre depoi
   assert.equal((await req("GET", `/api/guia/assinatura/${A.codigo}?t=errado`)).status, 404);
 });
 
-test("webhook sem assinatura válida é recusado e registrado", async () => {
+test("webhook sem assinatura válida: recusado no modo estrito; no padrão, conferido na API e registrado", async () => {
   const a = await db.prepare("SELECT * FROM guia_assinaturas WHERE codigo = ?").bind(A.codigo).first();
-  const r = await webhook("subscription_preapproval", a.mp_preapproval_id, { "x-signature": "ts=1,v1=falso", "x-request-id": "x" });
-  assert.equal(r.status, 401);
-  const l = await db.prepare("SELECT * FROM guia_webhooks ORDER BY id DESC").first();
+  env.MP_WEBHOOK_ESTRITO = "1";
+  try {
+    const r = await webhook("subscription_preapproval", a.mp_preapproval_id, { "x-signature": "ts=1,v1=falso", "x-request-id": "x" });
+    assert.equal(r.status, 401);
+  } finally { delete env.MP_WEBHOOK_ESTRITO; }
+  let l = await db.prepare("SELECT * FROM guia_webhooks ORDER BY id DESC").first();
   assert.equal(l.assinatura_valida, 0);
+  // modo padrão: ID inexistente no Mercado Pago é ignorado e fica registrado como não assinado
+  const r2 = await webhook("subscription_preapproval", "naoexiste123", { "x-signature": "ts=1,v1=falso", "x-request-id": "x" });
+  assert.equal(r2.status, 200);
+  l = await db.prepare("SELECT * FROM guia_webhooks ORDER BY id DESC").first();
+  assert.equal(l.assinatura_valida, 0);
+  assert.match(l.resultado, /não encontrado/);
+  // modo padrão com ID real: o status vem da API (pendente continua pendente)
+  assert.equal((await webhook("subscription_preapproval", a.mp_preapproval_id, { "x-signature": "ts=1,v1=falso", "x-request-id": "x" })).status, 200);
+  assert.equal((await db.prepare("SELECT status FROM guia_assinaturas WHERE id = ?").bind(a.id).first()).status, "pendente");
   // preapproval autorizado ainda não é pagamento
   mp.pre.get(a.mp_preapproval_id).status = "authorized";
   assert.equal((await webhook("subscription_preapproval", a.mp_preapproval_id)).status, 200);
