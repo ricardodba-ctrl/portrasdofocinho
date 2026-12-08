@@ -166,6 +166,14 @@
 <button type="button" class="copy" data-link="{{ link }}">Copiar link</button></div>
 {%- endmacro %}
 
+{# Botão "Compartilhar no WhatsApp" da Coleção 01 (Patas que Transformam). onde = página de origem, vai em utm_content. #}
+{% macro whatsapp_colecao(onde, titulo, texto) -%}
+{%- set link = abs_url('colecao/patas-que-transformam') ~ '?utm_source=whatsapp&utm_medium=compartilhar&utm_campaign=colecao01&utm_content=' ~ onde -%}
+{%- set msg = '🐾 Coleção 01 Patas que Transformam: só 100 peças numeradas, e parte de cada uma vai para a causa animal.' ~ (' 🎁 Dá para dar de presente de Natal: depois do pagamento sai um cartão-presente para imprimir.' if natal_presente else '') ~ ' ' ~ link -%}
+<div class="wa-share no-print"><div><b>{{ titulo }}</b><p>{{ texto }}</p></div>
+<a class="btn wa-btn" href="https://wa.me/?text={{ msg | urlencode }}" target="_blank" rel="noopener" data-share="whatsapp">Compartilhar no WhatsApp</a></div>
+{%- endmacro %}
+
 {# ================================================================ LOJA ================================================================ #}
 {% macro icone_cat(slug) -%}
 {% set d = {

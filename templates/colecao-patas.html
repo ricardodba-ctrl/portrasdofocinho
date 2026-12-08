@@ -26,6 +26,7 @@
   {% if natal_presente %}{{ m.aviso_natal_presente() }}{% endif %}
   <div class="sec-head" id="pecas"><h2>As peças</h2></div>
   <div class="pgrid">{% for pr in PATAS %}{{ m.prod_card(pr, "colecao-patas") }}{% endfor %}</div>
+  {{ m.whatsapp_colecao("colecao", "Conhece alguém que ama bicho?", "Mande a coleção pelo WhatsApp. Cada peça vendida ajuda a causa animal no estado que mais comprar.") }}
 </section>
 <section class="band band-tint">
   <div class="regras">

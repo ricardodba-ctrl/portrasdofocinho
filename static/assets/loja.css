@@ -202,3 +202,8 @@
   .cartao-pg .band{padding:0}
   .cartao-pg .cartao{margin:20mm auto;border-width:2px;-webkit-print-color-adjust:exact;print-color-adjust:exact}
 }
+/* Compartilhar a Coleção 01 no WhatsApp */
+.wa-share{display:flex;flex-wrap:wrap;gap:14px 24px;align-items:center;justify-content:space-between;margin:28px 0;padding:18px 22px;border-radius:16px;background:#E8F7EE;border:1px solid #BFE6CE;color:#12332A}
+.wa-share b{font-size:17px;color:#12332A}.wa-share p{margin:4px 0 0;font-size:15px;color:#2C4A41}
+.wa-btn{background:#1FA855;color:#fff!important;border-color:#1FA855}.wa-btn:hover{background:#178a45}
+@media print{.wa-share{display:none!important}}
