@@ -31,11 +31,10 @@ database_name = "ptf-loja"
 database_id = "aacd64c7-3db4-4d90-af0a-891b32652a5d"
 migrations_dir = "migrations"
 
-# GUIA PET: fotos das clínicas no R2 (opcional; sem o bucket, o upload responde 503 e o formulário segue sem fotos).
-# Criar com: npx wrangler r2 bucket create ptf-guia-fotos   e descomentar:
-# [[r2_buckets]]
-# binding = "GUIA_FOTOS"
-# bucket_name = "ptf-guia-fotos"
+# GUIA PET: fotos das clínicas no R2 (bucket criado em 08/12/2026). Sem o binding, o upload responde 503 e o formulário segue sem fotos.
+[[r2_buckets]]
+binding = "GUIA_FOTOS"
+bucket_name = "ptf-guia-fotos"
 
 [triggers]
 crons = ["30 6 * * *"]   # expira pedidos não pagos há mais de 4 dias
